@@ -1,0 +1,715 @@
+/* Onest, by its authors, under the SIL Open Font License. See src/fonts/OFL.txt. */
+@font-face {
+  font-family: "Kese Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/onest-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2190-2193, U+2212;
+}
+@font-face {
+  font-family: "Kese Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/onest-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+0218-021B, U+1E9E, U+20A0-20AB, U+20AD-20B8, U+20BA-20BF;
+}
+
+/* ---------- Colors: glaze, ink and the turquoise of İznik tiles ---------- */
+
+.kese-theme {
+  --k-ground: #f3f5f3;
+  --k-surface: #ffffff;
+  --k-raised: #ffffff;
+  --k-sunk: #e9edea;
+  --k-ink: #12191c;
+  --k-ink-2: #566166;
+  --k-ink-3: #6f7a7f;
+  --k-line: #dfe4e1;
+  --k-line-2: #c3cbc7;
+  --k-accent: #0a6f74;
+  --k-accent-ink: #ffffff;
+  --k-accent-soft: #d9eceb;
+  --k-in: #0a9e98;
+  --k-in-ink: #08716d;
+  --k-out: #e5602f;
+  --k-bad: #c22f28;
+  --k-bad-soft: #fbe6e3;
+  --k-warn: #9a5b00;
+  --k-warn-mark: #e6a100;
+  --k-warn-soft: #fbeecd;
+  --k-ok: #1c7a39;
+  --k-ok-soft: #dff0e2;
+  --k-c0: #2d5bd7; --k-c1: #e5602f; --k-c2: #0a9e98; --k-c3: #d99a00;
+  --k-c4: #d9608f; --k-c5: #2f8f3a; --k-c6: #7a5bd0; --k-c7: #c93a34;
+  --k-none: #7c888d;
+  --k-tint: 13%;
+  --k-shadow: 0 1px 2px rgb(18 25 28 / 5%), 0 10px 28px -14px rgb(18 25 28 / 18%);
+  --k-ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+  color-scheme: light;
+}
+.theme-dark .kese-theme, .kese-theme.theme-dark {
+  --k-ground: #0e1214;
+  --k-surface: #171b22;
+  --k-raised: #1c2129;
+  --k-sunk: #0a0d0f;
+  --k-ink: #eef2f1;
+  --k-ink-2: #a5b0b3;
+  --k-ink-3: #8a969a;
+  --k-line: #262c33;
+  --k-line-2: #3a424a;
+  --k-accent: #4fd0c9;
+  --k-accent-ink: #062422;
+  --k-accent-soft: #14373a;
+  --k-in: #17a59f;
+  --k-in-ink: #4fd0c9;
+  --k-out: #e2683c;
+  --k-bad: #ff8a80;
+  --k-bad-soft: #3c1d1e;
+  --k-warn: #f2bd52;
+  --k-warn-mark: #f2bd52;
+  --k-warn-soft: #382c12;
+  --k-ok: #6fce86;
+  --k-ok-soft: #15331f;
+  --k-c0: #5a8bf0; --k-c1: #e2683c; --k-c2: #17a59f; --k-c3: #c98d0c;
+  --k-c4: #e8679d; --k-c5: #36994a; --k-c6: #9a86ea; --k-c7: #e0605a;
+  --k-none: #8b979b;
+  --k-tint: 20%;
+  --k-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 14px 30px -18px rgb(0 0 0 / 70%);
+  color-scheme: dark;
+}
+
+.kese-theme [data-color] { --c: var(--k-none); }
+.kese-theme [data-color="0"] { --c: var(--k-c0); }
+.kese-theme [data-color="1"] { --c: var(--k-c1); }
+.kese-theme [data-color="2"] { --c: var(--k-c2); }
+.kese-theme [data-color="3"] { --c: var(--k-c3); }
+.kese-theme [data-color="4"] { --c: var(--k-c4); }
+.kese-theme [data-color="5"] { --c: var(--k-c5); }
+.kese-theme [data-color="6"] { --c: var(--k-c6); }
+.kese-theme [data-color="7"] { --c: var(--k-c7); }
+.kese-theme [data-color="in"] { --c: var(--k-in); }
+/* Cards are the same in light and dark, like real ones. White on each is at least 5:1. */
+.kese-theme [data-card="0"] { --card: #1d3f9e; --card-2: #17337f; }
+.kese-theme [data-card="1"] { --card: #a93d22; --card-2: #8c311a; }
+.kese-theme [data-card="2"] { --card: #0b656a; --card-2: #085155; }
+.kese-theme [data-card="3"] { --card: #7d5a10; --card-2: #67490b; }
+.kese-theme [data-card="4"] { --card: #97315b; --card-2: #7c2649; }
+.kese-theme [data-card="5"] { --card: #22613a; --card-2: #1a4e2e; }
+.kese-theme [data-card="6"] { --card: #4b3486; --card-2: #3c296d; }
+.kese-theme [data-card="7"] { --card: #1e262c; --card-2: #141a1f; }
+
+/* ---------- Base ---------- */
+
+.kese-view.view-content { padding: 0; overflow: hidden; background: var(--k-ground); }
+.kese-theme {
+  font-family: "Kese Onest", var(--font-interface-theme, ""), system-ui, sans-serif;
+  color: var(--k-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.kese-theme *, .kese-theme *::before, .kese-theme *::after { box-sizing: border-box; }
+.kese-theme :is(h1, h2, h3, p, dl, dd, ul, ol, figure) { margin: 0; padding: 0; font-family: inherit; }
+.kese-theme :is(ul, ol) { list-style: none; }
+.kese-theme li { margin: 0; }
+.kese-theme button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.kese-theme button:focus-visible, .kese-theme [tabindex="0"]:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+.kese-theme button:disabled { cursor: default; }
+.kese-theme [hidden] { display: none; }
+.kese-icon { display: inline-flex; flex: none; }
+.kese-icon svg { width: 1.2em; height: 1.2em; stroke-width: 1.9; }
+
+.kese-money { white-space: nowrap; font-weight: 600; font-feature-settings: "tnum"; letter-spacing: -0.01em; }
+.kese-money .kese-fraction, .kese-money .kese-symbol { opacity: 0.62; }
+.kese-money.is-code .kese-symbol { font-size: 0.72em; margin-inline: 0.2em; }
+.kese-money .kese-sign { margin-inline-end: 0.06em; }
+.kese-huge, .kese-big, .kese-mid { display: block; font-feature-settings: normal; letter-spacing: -0.045em; line-height: 1.05; font-weight: 640; }
+.kese-huge { font-size: clamp(42px, 11vw, 68px); }
+.is-wide .kese-huge { font-size: clamp(50px, 5.4vw, 72px); }
+.kese-huge .kese-fraction { font-size: 0.5em; letter-spacing: -0.02em; }
+.kese-huge .kese-symbol { font-size: 0.62em; font-weight: 500; margin-inline-end: 0.08em; }
+.kese-big { font-size: 34px; }
+.kese-mid { font-size: 24px; letter-spacing: -0.035em; }
+
+/* ---------- Frame ---------- */
+
+.kese { height: 100%; display: flex; position: relative; background: var(--k-ground); }
+.kese-scroll { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px clamp(20px, 3.4vw, 48px) 64px; }
+.kese-page { max-width: 1120px; margin: 0 auto; }
+.kese-page.is-reading { max-width: 720px; }
+.kese.is-narrow { flex-direction: column; }
+.is-narrow .kese-scroll { padding: 14px 16px 28px; }
+
+.kese-rail { width: 216px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 22px 14px 18px; border-inline-end: 1px solid var(--k-line); }
+.kese-logo { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 700; letter-spacing: -0.04em; padding: 0 10px 18px; }
+.kese-mark { width: 26px; height: 26px; }
+.kese-mark path { fill: var(--k-accent); }
+.kese-mark circle { fill: var(--k-ground); }
+.kese-rail > button { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 10px; font-weight: 520; color: var(--k-ink-2); transition: background 0.15s, color 0.15s; }
+.kese-rail > button:hover { background: var(--k-sunk); color: var(--k-ink); }
+.kese-rail > button.is-on { background: var(--k-surface); color: var(--k-ink); box-shadow: var(--k-shadow); }
+.kese-rail > button.is-on .kese-icon { color: var(--k-accent); }
+.kese-rail > .kese-add { background: var(--k-accent); color: var(--k-accent-ink); font-weight: 620; margin-bottom: 14px; padding: 12px 14px; }
+.kese-rail > .kese-add:hover { background: color-mix(in oklab, var(--k-accent), var(--k-ink) 14%); color: var(--k-accent-ink); }
+.kese-rail > .kese-sync { margin-top: auto; font-size: 12.5px; padding: 8px 11px; }
+.kese-nav-icon { position: relative; display: inline-flex; }
+.kese-nav-icon > i { position: absolute; top: -2px; inset-inline-end: -3px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--k-ground); }
+.kese-sync > i { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-inline: 5px 3px; }
+:is(.kese-nav-icon > i.is-ok, .kese-sync.is-ok > i) { background: var(--k-ok); }
+:is(.kese-nav-icon > i.is-wait, .kese-sync.is-wait > i) { background: var(--k-warn-mark); }
+:is(.kese-nav-icon > i.is-bad, .kese-sync.is-bad > i) { background: var(--k-bad); }
+.kese-sync.is-off > i { background: var(--k-line-2); }
+
+.kese-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr 68px 1fr 1fr 1fr; align-items: center; background: var(--k-surface); border-top: 1px solid var(--k-line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px) * 0.5); }
+.kese-tabs { grid-template-columns: repeat(2, 1fr) 72px repeat(3, 1fr); }
+.kese-tabs > button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; min-height: 46px; font-size: 10.5px; font-weight: 560; color: var(--k-ink-2); }
+.kese-tabs > button .kese-icon svg { width: 21px; height: 21px; }
+.kese-tabs > button.is-on { color: var(--k-accent); }
+.kese-tabs > button.is-on .kese-nav-icon .kese-icon svg { stroke-width: 2.3; }
+.kese-tabs .kese-nav-icon > i { box-shadow: 0 0 0 2px var(--k-surface); }
+.kese-tabs > .kese-add { justify-self: center; width: 56px; height: 56px; min-height: 0; padding: 0; margin-top: -24px; border-radius: 18px; justify-content: center; background: var(--k-accent); color: var(--k-accent-ink); box-shadow: 0 0 0 5px var(--k-ground), 0 12px 22px -8px color-mix(in oklab, var(--k-accent), transparent 30%); transition: transform 0.18s var(--k-ease); }
+.kese-tabs > .kese-add:active { transform: scale(0.93); }
+.kese-tabs > .kese-add .kese-icon svg { width: 27px; height: 27px; stroke-width: 2.4; }
+
+.kese-page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 22px; min-height: 40px; }
+.kese-page-head h1 { font-size: 30px; font-weight: 680; letter-spacing: -0.04em; line-height: 1.1; display: flex; align-items: center; gap: 12px; margin-inline-end: auto; }
+.is-narrow .kese-page-head { margin-bottom: 16px; }
+.is-narrow .kese-page-head h1 { font-size: 27px; }
+.kese-page-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.kese-section { margin-top: 30px; }
+.kese-section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; min-height: 24px; }
+.kese-section h2 { font-size: 16px; font-weight: 660; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.kese-link { display: inline-flex !important; align-items: center; gap: 5px; color: var(--k-accent); font-weight: 580; font-size: 13.5px; padding: 4px 0 !important; }
+.kese-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kese-link .kese-icon svg { width: 15px; height: 15px; }
+.kese-say { color: var(--k-ink-2); max-width: 62ch; }
+.kese-hint { color: var(--k-ink-3); font-size: 13px; margin-top: 14px !important; max-width: 68ch; }
+.kese-row-end { display: flex; justify-content: center; margin-top: 18px; }
+
+/* ---------- Small parts ---------- */
+
+.kese-theme .kese-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 11px; font-weight: 590; font-size: 14px; white-space: nowrap; background: var(--k-surface); color: var(--k-ink); box-shadow: inset 0 0 0 1px var(--k-line-2); transition: background 0.15s, transform 0.12s; }
+.kese-theme .kese-button:hover:not(:disabled) { background: var(--k-sunk); }
+.kese-theme .kese-button:active:not(:disabled) { transform: scale(0.975); }
+.kese-theme .kese-button.is-icon { padding: 0; width: 38px; }
+.kese-theme .kese-button.is-ghost { background: none; box-shadow: none; color: var(--k-ink-2); }
+.kese-theme .kese-button.is-ghost:hover:not(:disabled) { background: var(--k-sunk); color: var(--k-ink); }
+.kese-theme .kese-button.is-main { background: var(--k-accent); color: var(--k-accent-ink); box-shadow: none; }
+.kese-theme .kese-button.is-main:hover:not(:disabled) { background: color-mix(in oklab, var(--k-accent), var(--k-ink) 14%); }
+.kese-theme .kese-button.is-danger { background: var(--k-bad); color: #fff; box-shadow: none; }
+.theme-dark .kese-theme .kese-button.is-danger { color: #2a0b0a; }
+.kese-theme .kese-button.is-on { background: var(--k-accent-soft); color: var(--k-accent); box-shadow: none; }
+.kese-theme .kese-button:disabled { opacity: 0.42; }
+
+.kese-segments { position: relative; display: inline-grid; grid-template-columns: repeat(var(--n), 1fr); background: var(--k-sunk); border-radius: 12px; padding: 3px; }
+.kese-segments > button { position: relative; text-align: center; padding: 7px 15px; font-size: 14px; font-weight: 580; color: var(--k-ink-2); border-radius: 9px; transition: color 0.15s; white-space: nowrap; }
+.kese-segments > button.is-on { color: var(--k-ink); }
+.kese-segments-mark { position: absolute; inset: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 9px; background: var(--k-raised); box-shadow: 0 1px 3px rgb(18 25 28 / 14%); transform: translateX(calc(var(--at) * 100%)); transition: transform 0.28s var(--k-ease); }
+[dir="rtl"] .kese-segments-mark { transform: translateX(calc(var(--at) * -100%)); }
+
+.kese-theme :is(input:not([type="checkbox"]):not([type="file"]), select) { font: inherit; font-size: 15px; height: 44px; width: 100%; min-width: 0; padding: 0 13px; border: 0; border-radius: 11px; background: var(--k-field, var(--k-sunk)); color: var(--k-ink); box-shadow: none; appearance: none; transition: box-shadow 0.15s; }
+.kese-theme :is(input, select):focus { outline: none; box-shadow: inset 0 0 0 2px var(--k-accent) !important; }
+.kese-theme input::placeholder { color: var(--k-ink-3); opacity: 1; }
+.kese-theme input[type="number"]::-webkit-inner-spin-button { display: none; }
+.kese-theme select { background-image: none; padding-inline-end: 34px; text-overflow: ellipsis; cursor: pointer; }
+.kese-theme select option { background: var(--k-raised); color: var(--k-ink); }
+.kese-select { position: relative; display: block; flex: 1; min-width: 0; }
+.kese-select > .kese-icon { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--k-ink-2); }
+.kese-page-tools .kese-select { flex: none; }
+.kese-page-tools .kese-select select { height: 38px; font-size: 14px; font-weight: 560; background: var(--k-surface); box-shadow: inset 0 0 0 1px var(--k-line-2); }
+
+.kese-field { display: flex; flex-direction: column; gap: 6px; }
+.kese-field-name { font-size: 13px; font-weight: 580; color: var(--k-ink-2); }
+.kese-field-hint { font-size: 13px; color: var(--k-ink-3); }
+.kese-field.is-wrong .kese-field-hint { color: var(--k-bad); }
+.kese-field.is-row { flex-direction: row; align-items: center; justify-content: space-between; }
+.kese-field.is-row > :last-child { max-width: 210px; }
+.kese-together { display: flex; gap: 8px; align-items: center; }
+.kese-together .is-short { width: 84px !important; flex: none; }
+.kese-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.kese-with-unit { position: relative; display: block; }
+.kese-with-unit input { padding-inline-end: 56px !important; font-feature-settings: "tnum"; }
+.kese-with-unit > span { position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%); color: var(--k-ink-3); font-size: 13px; font-weight: 600; }
+
+.kese-theme .kese-switch { display: flex; align-items: center; gap: 16px; padding: 4px 0; width: 100%; }
+.kese-switch-text { flex: 1; font-weight: 540; }
+.kese-switch-text small { display: block; font-size: 13px; font-weight: 400; color: var(--k-ink-3); margin-top: 2px; }
+.kese-switch-knob { width: 46px; height: 28px; border-radius: 14px; background: var(--k-line-2); position: relative; flex: none; transition: background 0.2s; }
+.kese-switch-knob::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; top: 3px; inset-inline-start: 3px; transition: inset-inline-start 0.22s var(--k-ease); box-shadow: 0 1px 3px rgb(0 0 0 / 25%); }
+.kese-switch-knob.is-on { background: var(--k-accent); }
+.kese-switch-knob.is-on::after { inset-inline-start: 21px; }
+
+.kese-meter { --m: var(--c, var(--k-accent)); position: relative; display: block; height: 8px; border-radius: 4px; background: color-mix(in oklab, var(--m) 18%, var(--k-surface)); }
+.kese-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--m); transition: width 0.5s var(--k-ease); }
+.kese-meter > i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--k-ink); opacity: 0.55; }
+.kese-meter.is-ok { --m: var(--k-in); }
+.kese-meter.is-warn { --m: var(--k-warn-mark); }
+.kese-meter.is-bad { --m: var(--k-c7); }
+.kese-meter.is-paid { --m: var(--k-accent); }
+
+.kese-bubble { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; color: color-mix(in oklab, var(--c), var(--k-ink) 22%); background: color-mix(in oklab, var(--c) var(--k-tint), var(--k-surface)); }
+.kese-bubble .kese-icon svg { width: 18px; height: 18px; }
+.kese-swatch { width: 22px; height: 15px; border-radius: 4px; background: var(--card); flex: none; display: inline-block; }
+.kese-swatch.is-cash, .kese-swatch.is-bank { width: 15px; border-radius: 50%; }
+h1 .kese-swatch { transform: scale(1.35); margin-inline: 4px; }
+
+.kese-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 44px 20px; color: var(--k-ink-2); }
+.kese-empty > .kese-icon { color: var(--k-accent); margin-bottom: 6px; }
+.kese-empty > .kese-icon svg { width: 30px; height: 30px; }
+.kese-empty strong { color: var(--k-ink); font-size: 17px; letter-spacing: -0.02em; }
+.kese-empty .kese-button { margin-top: 12px; }
+
+.kese-theme .kese-apart { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--k-warn); font-weight: 540; padding: 3px 0; }
+.kese-apart .kese-icon svg { width: 14px; height: 14px; }
+.kese-warning { display: flex; gap: 7px; color: var(--k-bad); font-size: 13.5px; align-items: flex-start; }
+.kese-warning .kese-icon { margin-top: 1px; }
+
+.kese-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 8px; background: var(--k-sunk); color: var(--k-ink-2); white-space: nowrap; }
+.kese-badge .kese-icon svg { width: 13px; height: 13px; stroke-width: 2.3; }
+.kese-badge.is-paid, .kese-badge.is-none { background: var(--k-ok-soft); color: var(--k-ok); }
+.kese-badge.is-due, .kese-badge.is-partly { background: var(--k-warn-soft); color: var(--k-warn); }
+.kese-badge.is-overdue { background: var(--k-bad-soft); color: var(--k-bad); }
+.kese-badge.is-running { padding: 3px 9px; }
+
+.kese-problems { max-width: 1120px; margin: 0 auto 20px; display: grid; gap: 8px; }
+.kese-problems > div { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; border-radius: 14px; background: var(--k-bad-soft); font-size: 14px; }
+.kese-problems p { flex: 1; overflow-wrap: anywhere; }
+.kese-problems > div > .kese-icon { color: var(--k-bad); margin-top: 2px; }
+
+/* ---------- Overview ---------- */
+
+.kese-hero { display: grid; gap: 6px; }
+.kese-hero h1, .kese-hero-text > span:first-child { font-size: 14px; font-weight: 580; color: var(--k-ink-2); letter-spacing: 0; line-height: 1.4; margin-bottom: 4px; }
+.kese-hero-text p { display: flex; gap: 8px; align-items: center; color: var(--k-ink-2); font-size: 14px; margin-top: 10px; min-height: 22px; }
+.kese-delta { display: inline-flex; align-items: center; gap: 5px; font-weight: 640; }
+.kese-delta.is-up { color: var(--k-ok); }
+.kese-delta.is-down { color: var(--k-bad); }
+.is-wide .kese-hero { grid-template-columns: minmax(max-content, 5fr) 7fr; align-items: end; gap: 40px; }
+.is-wide .kese-overview { display: grid; grid-template-columns: 7fr 5fr; column-gap: 44px; align-items: start; }
+.is-wide .kese-overview > .kese-hero { grid-column: 1 / -1; }
+.is-wide .kese-overview > .kese-section { margin-top: 38px; }
+
+.kese-inout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--k-line); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--k-line); margin-bottom: 14px; }
+.kese-inout > * { background: var(--k-surface); padding: 13px 15px !important; min-width: 0; display: flex !important; flex-direction: column; gap: 3px; }
+.kese-inout > button:hover { background: var(--k-raised); }
+.kese-inout > button:hover > span:first-child { color: var(--k-ink); }
+.kese-inout > * > span:first-child { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--k-ink-2); font-weight: 540; }
+.kese-inout .kese-money { font-size: clamp(16px, 4.6vw, 22px); letter-spacing: -0.035em; font-weight: 640; }
+.kese-inout .is-bad .kese-money { color: var(--k-bad); }
+:is(.kese-inout, .kese-legend, .kese-tip) i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+i.is-in { background: var(--k-in); }
+i.is-out { background: var(--k-out); }
+i.is-main { background: var(--k-accent); }
+
+.kese-cards { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; }
+.is-wide .kese-cards { margin: 0; padding: 2px 0 6px; }
+.kese-cards::-webkit-scrollbar { display: none; }
+.kese-cards > * { scroll-snap-align: center; flex: none; }
+.kese-cards.is-wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; gap: 22px; }
+.kese-card-line { display: flex; align-items: center; gap: 9px; margin-top: 11px !important; font-size: 13.5px; color: var(--k-ink-2); }
+
+.kese-theme .kese-card { position: relative; display: flex; flex-direction: column; width: 330px; aspect-ratio: 1.6; border-radius: 18px; padding: 18px 20px 16px; color: #fff; background: var(--card); overflow: hidden; isolation: isolate; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%), 0 18px 30px -20px var(--card-2); transition: transform 0.3s var(--k-ease); }
+.is-narrow .kese-card { width: min(100%, 330px); }
+.is-narrow .kese-cards:not(.is-wrap) > .kese-card { width: 288px; }
+.is-narrow .kese-cards.is-wrap > *, .is-narrow .kese-cards.is-wrap .kese-card { width: 100%; }
+.is-narrow .kese-cards:not(.is-wrap) > .kese-card:only-child { width: 100%; }
+button.kese-card:hover { transform: translateY(-3px); }
+.kese-tiles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; mask-image: linear-gradient(100deg, transparent 30%, #000 92%); -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 92%); }
+.kese-tiles pattern { fill: none; stroke: rgb(255 255 255 / 30%); stroke-width: 1; }
+.kese-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.kese-card-name { font-weight: 650; font-size: 17px; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kese-card-last4 { font-size: 13px; font-weight: 560; opacity: 0.86; font-feature-settings: "tnum"; white-space: nowrap; }
+.kese-chip { width: 34px; height: 26px; margin-top: 12px; fill: rgb(255 255 255 / 14%); stroke: rgb(255 255 255 / 62%); stroke-width: 1.2; }
+.kese-card.is-small .kese-chip { display: none; }
+.kese-card.is-small { aspect-ratio: 1.86; width: 300px; padding: 16px 18px 14px; }
+.kese-card-debt { margin-top: auto; display: flex; flex-direction: column; }
+.kese-card-debt small { font-size: 12.5px; opacity: 0.86; font-weight: 540; }
+.kese-card-debt .kese-money { font-size: 29px; font-weight: 640; letter-spacing: -0.045em; line-height: 1.15; }
+.kese-card .kese-money .kese-fraction, .kese-card .kese-money .kese-symbol { opacity: 0.82; }
+.kese-card-limit { margin-top: 10px; display: block; }
+.kese-card-bar { display: block; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 26%); overflow: hidden; }
+.kese-card-bar i { display: block; height: 100%; border-radius: 3px; background: #fff; }
+.kese-card-foot { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 540; margin-top: 6px; }
+
+.kese-due { margin-top: 10px !important; }
+.kese-due button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--k-line); }
+.kese-due li:last-child button { border: 0; }
+.kese-due-day { width: 44px; padding: 5px 0; border-radius: 11px; background: var(--k-sunk); text-align: center; font-size: 11px; line-height: 1.15; color: var(--k-ink-2); flex: none; }
+.kese-due-day b { display: block; font-size: 17px; font-weight: 680; letter-spacing: -0.03em; color: var(--k-ink); }
+.kese-due .is-warn .kese-due-day { background: var(--k-warn-soft); color: var(--k-warn); }
+.kese-due .is-bad .kese-due-day { background: var(--k-bad-soft); color: var(--k-bad); }
+.kese-due .is-bad small { color: var(--k-bad); }
+.kese-due .is-quiet .kese-money { font-weight: 500; color: var(--k-ink-2); }
+
+/* ---------- Rows ---------- */
+
+.kese-theme .kese-row { display: flex; align-items: center; gap: 13px; width: 100%; padding: 9px 10px; margin: 0 -10px; width: calc(100% + 20px); border-radius: 13px; transition: background 0.12s; }
+button.kese-row:hover { background: color-mix(in oklab, var(--k-ink) 5%, transparent); }
+.kese-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kese-row-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kese-row-text > span:first-child { font-weight: 560; }
+.kese-row-text small { font-size: 13px; color: var(--k-ink-2); }
+.kese-row-text small .kese-icon { vertical-align: -2px; margin-inline-end: 4px; }
+.kese-row-title .kese-icon { margin-inline-start: 6px; color: var(--k-ink-3); vertical-align: -1px; }
+.kese-row-title .kese-icon svg { width: 13px; height: 13px; }
+.kese-row-value { text-align: end; flex: none; max-width: 48%; }
+.kese-row-value .kese-money { font-size: 15.5px; }
+.kese-row-value small { display: block; font-size: 12.5px; color: var(--k-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kese-row-value.is-in .kese-money { color: var(--k-in-ink); }
+.kese-row-value.is-flat .kese-money { color: var(--k-ink-2); font-weight: 520; }
+.kese-row-value.is-odd .kese-money { text-decoration: line-through; }
+.kese-days > section { margin-bottom: 18px; }
+.kese-days h3, .kese-later h3 { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--k-ink-2); padding: 7px 0; position: sticky; top: -28px; background: var(--k-ground); z-index: 1; }
+.is-narrow .kese-days h3 { top: -14px; }
+.kese-days h3 .kese-money { font-weight: 520; }
+.kese-coming li { display: flex; align-items: center; gap: 13px; padding: 8px 0; }
+
+.kese-search { position: relative; display: block; width: 240px; }
+.kese-search > .kese-icon { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--k-ink-3); }
+.kese-theme .kese-search input { height: 38px !important; padding-inline-start: 37px !important; background: var(--k-surface) !important; box-shadow: inset 0 0 0 1px var(--k-line-2) !important; border-radius: 11px !important; font-size: 14.5px !important; }
+.is-narrow .kese-search { flex: 1; width: auto; }
+.is-narrow .kese-page-head:has(.kese-search) .kese-page-tools { width: 100%; }
+.kese-sumline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 14px; color: var(--k-ink-2); margin-bottom: 14px; }
+.kese-sumline .kese-money { color: var(--k-ink); }
+.kese-sumline .kese-link { margin-inline-start: auto; }
+
+/* ---------- Charts ---------- */
+
+.kese-figure figcaption { display: flex; align-items: center; gap: 16px; min-height: 30px; font-size: 13px; color: var(--k-ink-2); }
+.kese-figure-title { font-size: 16px; font-weight: 660; letter-spacing: -0.02em; color: var(--k-ink); }
+.kese-legend { display: flex; gap: 14px; }
+.kese-legend > span { display: flex; align-items: center; gap: 6px; }
+.kese-theme .kese-figure-switch { margin-inline-start: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: var(--k-ink-3); }
+.kese-figure-switch:hover { background: var(--k-sunk); color: var(--k-ink); }
+.kese-chart { position: relative; touch-action: pan-y; outline-offset: 4px; }
+.kese-chart svg { display: block; overflow: visible; }
+.kese-axis { font-size: 11.5px; fill: var(--k-ink-2); font-feature-settings: "tnum"; }
+.kese-axis.is-now { fill: var(--k-ink); font-weight: 660; }
+.kese-grid { stroke: var(--k-line); }
+.kese-base { stroke: var(--k-line-2); }
+.kese-columns { cursor: pointer; outline: none; transition: opacity 0.15s; }
+.kese-columns.is-dim { opacity: 0.45; }
+.kese-columns:focus-visible rect { fill: var(--k-sunk); }
+.kese-columns .is-in { fill: var(--k-in); }
+.kese-columns .is-out { fill: var(--k-out); }
+.kese-chart { --line: var(--k-accent); }
+.kese-chart.is-out { --line: var(--k-out); }
+.kese-line { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.kese-area { fill: var(--line); opacity: 0.1; }
+.kese-dot { fill: var(--line); stroke: var(--k-ground); stroke-width: 2; }
+.kese-cross { stroke: var(--k-line-2); }
+.kese-limit { stroke: var(--k-ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.kese-tip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: var(--k-raised); border-radius: 11px; padding: 8px 12px; box-shadow: 0 0 0 1px var(--k-line), 0 10px 24px -8px rgb(0 0 0 / 28%); font-size: 13px; white-space: nowrap; display: grid; gap: 2px; z-index: 5; color: var(--k-ink-2); }
+.kese-tip b { color: var(--k-ink); font-weight: 650; }
+.kese-tip span { display: flex; align-items: center; gap: 6px; }
+.kese-tip i { height: 3px; width: 12px; border-radius: 2px; }
+.kese-table-wrap { overflow-x: auto; }
+.kese-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kese-table :is(th, td) { text-align: end; padding: 8px 10px; border-bottom: 1px solid var(--k-line); font-feature-settings: "tnum"; font-weight: 450; white-space: nowrap; }
+.kese-table :is(th, td):first-child { text-align: start; padding-inline-start: 0; }
+.is-flow .kese-table :is(th, td):nth-child(2) { text-align: start; }
+.kese-table thead th { font-size: 12.5px; color: var(--k-ink-2); font-weight: 580; }
+.kese-table.is-import :is(th, td) { text-align: start; }
+.kese-table.is-import thead th { min-width: 140px; }
+.kese-table.is-import thead th > span:first-child { display: block; margin-bottom: 5px; }
+.kese-table .is-ignored { opacity: 0.4; }
+
+/* ---------- Flow ---------- */
+
+.kese-flow { position: relative; margin-top: 8px; }
+.kese-flow > svg { display: block; overflow: visible; }
+.kese-ribbon { fill: var(--c); opacity: 0.38; cursor: pointer; outline: none; transition: opacity 0.2s; }
+.theme-dark .kese-ribbon { opacity: 0.46; }
+.kese-ribbon.is-source { fill: var(--k-in); }
+.kese-ribbon.is-left { fill: var(--k-in); opacity: 0.55; }
+.kese-ribbon.is-short { fill: url(#kese-missing); opacity: 0.75; }
+#kese-missing rect { fill: var(--k-c7); }
+.kese-ribbon.is-dim { opacity: 0.1; }
+.kese-ribbon.is-lit { opacity: 0.68; }
+.kese-node { fill: var(--c); pointer-events: none; }
+.kese-node.is-source, .kese-node.is-left { fill: var(--k-in); }
+.kese-node.is-short { fill: var(--k-c7); }
+.kese-node.is-total { fill: var(--k-ink); }
+.is-ready .kese-flow > svg { animation: kese-pour 0.75s var(--k-ease); }
+.kese-flow.is-narrow > svg { animation-name: kese-pour-down; }
+@keyframes kese-pour { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kese-pour-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.kese-theme .kese-flow-label { position: absolute; display: flex; flex-direction: column; line-height: 1.25; font-size: 13.5px; transition: opacity 0.2s; }
+.kese-flow-label.is-right { text-align: end; align-items: flex-end; }
+.kese-flow-label.is-dim { opacity: 0.4; }
+.kese-flow-label > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kese-flow-name { font-weight: 580; }
+.kese-flow-value { font-size: 12.5px; color: var(--k-ink-2); font-feature-settings: "tnum"; }
+.kese-flow-value strong { font-weight: 560; color: var(--k-ink); }
+.kese-flow-value em { font-style: normal; }
+.kese-flow-label.is-over :is(.kese-flow-name .kese-icon, em), .kese-flow-label.is-short .kese-icon { color: var(--k-bad); }
+.kese-flow-name .kese-icon { vertical-align: -2px; margin-inline-end: 4px; }
+.kese-flow-name .kese-icon svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.kese-flow-label.is-group .kese-flow-name { font-weight: 680; letter-spacing: -0.015em; }
+.kese-flow-label.is-total { align-items: center; }
+.kese-flow-label.is-total strong { font-size: 19px; font-weight: 660; letter-spacing: -0.035em; }
+.kese-flow-label.is-total span { font-size: 12.5px; color: var(--k-ink-2); }
+.kese-flow.is-narrow .kese-flow-label { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 40px; padding: 10px 0; font-size: 14.5px; }
+.kese-flow.is-narrow .kese-flow-name { flex: 1 1 auto; min-width: 0; }
+.kese-flow.is-narrow .kese-flow-value { flex: none; text-align: end; font-size: 14.5px; line-height: 1.2; overflow: visible; }
+.kese-flow.is-narrow .kese-flow-value em { display: block; font-size: 12px; }
+.kese-flow.is-narrow .kese-flow-label.is-total { transform: translateY(-60%); justify-content: flex-start; }
+.kese-flow.is-narrow .kese-flow-label.is-total strong { font-size: 23px; }
+
+.kese-totals { display: flex; flex-wrap: wrap; gap: 16px 48px; margin-bottom: 8px; }
+.kese-totals > div > span:first-child { font-size: 13.5px; color: var(--k-ink-2); font-weight: 540; }
+.kese-totals small { font-size: 13px; color: var(--k-ink-2); }
+.kese-totals .is-bad .kese-money { color: var(--k-bad); }
+.kese-totals.is-flow { margin-bottom: 18px; }
+.is-narrow .kese-totals.is-flow { display: grid; grid-template-columns: repeat(3, auto); gap: 10px; justify-content: space-between; }
+.is-narrow .kese-totals.is-flow .kese-mid { font-size: 19px; }
+.is-narrow .kese-totals.is-flow > div > span:first-child { font-size: 12.5px; }
+.is-narrow .kese-flow-page .kese-page-tools { width: 100%; }
+.is-narrow .kese-flow-page .kese-segments { width: 100%; }
+.is-narrow .kese-flow-page .kese-months { flex: 1; }
+.kese-months { display: flex; align-items: center; background: var(--k-surface); border-radius: 11px; box-shadow: inset 0 0 0 1px var(--k-line-2); }
+.kese-theme .kese-months .kese-button { box-shadow: none; background: none; }
+.kese-theme .kese-months-name { min-width: 104px; flex: 1; text-align: center; font-weight: 600; font-size: 14px; padding: 8px 4px; }
+
+/* ---------- Budget ---------- */
+
+.kese-budget { display: flex; align-items: center; gap: 4px; }
+.kese-theme .kese-budget-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; padding: 9px 10px; margin-inline: -10px; border-radius: 13px; }
+.kese-budget-main:hover { background: color-mix(in oklab, var(--k-ink) 5%, transparent); }
+.kese-budget-text { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.kese-budget-top { display: flex; justify-content: space-between; gap: 12px; font-weight: 570; line-height: 1.3; }
+.kese-budget-top .kese-icon { margin-inline-start: 5px; vertical-align: -2px; color: var(--k-ink-3); }
+.kese-budget-left { font-weight: 600; white-space: nowrap; font-feature-settings: "tnum"; }
+.kese-budget.is-over .kese-budget-left, .kese-budget.is-over .kese-budget-left .kese-icon { color: var(--k-bad); margin-inline-end: 4px; }
+.kese-budget small { font-size: 12.5px; color: var(--k-ink-2); font-feature-settings: "tnum"; line-height: 1.2; }
+.kese-budget-total { background: var(--k-surface); border-radius: 20px; padding: 20px 22px; box-shadow: var(--k-shadow); display: grid; gap: 14px; }
+.kese-budget-total > div > span:first-child { font-size: 13.5px; font-weight: 540; color: var(--k-ink-2); }
+.kese-budget-total p { font-size: 13.5px; color: var(--k-ink-2); }
+.kese-unsets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.kese-theme .kese-unset { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 540; color: var(--k-ink-2); border-radius: 12px; padding: 4px 11px 4px 4px; box-shadow: inset 0 0 0 1px var(--k-line-2); }
+.kese-unset:hover { color: var(--k-ink); background: var(--k-surface); }
+.kese-unset .kese-bubble { width: 28px; height: 28px; border-radius: 9px; }
+.kese-unset .kese-bubble svg { width: 14px; height: 14px; }
+.kese-unset .kese-money { font-weight: 500; }
+.is-wide .kese-page:has(.kese-budget-total) > .kese-section { max-width: 760px; }
+
+/* ---------- Accounts ---------- */
+
+.kese-theme .kese-account { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 16px; background: var(--k-surface); border-bottom: 1px solid var(--k-line); }
+.kese-account:first-of-type, header + .kese-account { border-start-start-radius: 16px; border-start-end-radius: 16px; }
+.kese-account:last-child { border-end-start-radius: 16px; border-end-end-radius: 16px; border-bottom: 0; }
+.kese-account:hover { background: var(--k-raised); }
+.kese-account:hover .kese-row-title { color: var(--k-accent); }
+.kese-account-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--card); }
+.kese-account .kese-row-value .kese-money { font-size: 17px; }
+.kese-old { margin-top: 18px; }
+.kese-old summary { cursor: pointer; color: var(--k-ink-2); font-weight: 560; font-size: 14px; padding: 6px 0; }
+.kese-hero.is-account { margin-bottom: 8px; }
+
+.kese-card-page { display: grid; gap: 22px; }
+.is-wide .kese-card-page { grid-template-columns: 330px 1fr; gap: 40px; align-items: start; }
+.is-narrow .kese-card-page .kese-card { width: 100%; max-width: 380px; margin-inline: auto; }
+.kese-statement { display: grid; gap: 9px; justify-items: stretch; }
+.kese-statement > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 580; color: var(--k-ink-2); font-size: 14px; }
+.kese-statement > p { color: var(--k-ink-2); font-size: 14px; }
+.kese-statement > .kese-button { justify-self: start; }
+.kese-statement dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 16px; margin: 4px 0 6px; }
+.kese-statement dt { font-size: 12.5px; color: var(--k-ink-2); }
+.kese-statement dd { font-weight: 590; font-feature-settings: "tnum"; font-size: 14.5px; }
+.kese-tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 28px; background: var(--k-line); border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--k-line); }
+.kese-tiles3 > div { background: var(--k-surface); padding: 15px 18px; display: grid; gap: 4px; align-content: start; }
+.kese-tiles3 span:first-child { font-size: 13px; color: var(--k-ink-2); font-weight: 540; }
+.kese-tiles3 small { font-size: 12.5px; color: var(--k-ink-2); }
+.is-narrow .kese-tiles3 { grid-template-columns: 1fr; }
+.is-narrow .kese-tiles3 > div { grid-template-columns: 1fr auto; align-items: baseline; padding: 12px 16px; gap: 0 12px; }
+.is-narrow .kese-tiles3 .kese-mid { font-size: 19px; grid-row: span 2; align-self: center; }
+
+.kese-period { border-bottom: 1px solid var(--k-line); }
+.kese-theme .kese-period > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; }
+.kese-period > button > .kese-money { min-width: 96px; text-align: end; }
+.kese-period > button > .kese-icon { color: var(--k-ink-3); transition: transform 0.2s; }
+.kese-period.is-open > button > .kese-icon { transform: rotate(180deg); }
+.kese-period-items { padding: 0 0 12px; }
+.is-narrow .kese-period .kese-badge { padding: 4px; font-size: 0; gap: 0; }
+.is-narrow .kese-period .kese-badge.is-running { font-size: 12px; padding: 3px 8px; }
+.is-narrow .kese-period > button > .kese-money { min-width: 0; }
+
+/* ---------- Devices ---------- */
+
+.kese-notice { display: flex; gap: 14px; background: var(--k-surface); border-radius: 18px; padding: 17px 19px; box-shadow: var(--k-shadow); margin-bottom: 18px; }
+.kese-notice > .kese-icon { color: var(--k-accent); margin-top: 1px; }
+.kese-notice p { color: var(--k-ink-2); font-size: 14px; margin-top: 3px; }
+.kese-notice .kese-button { margin-top: 11px; }
+.kese-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 18px; }
+.kese-theme .kese-choices > button { display: grid; gap: 4px; background: var(--k-surface); border-radius: 18px; padding: 20px; box-shadow: var(--k-shadow); transition: transform 0.2s var(--k-ease); align-content: start; }
+.kese-choices > button:hover { transform: translateY(-2px); }
+.kese-choices .kese-icon { color: var(--k-accent); margin-bottom: 8px; }
+.kese-choices .kese-icon svg { width: 25px; height: 25px; }
+.kese-choices strong { font-size: 16px; letter-spacing: -0.02em; }
+.kese-choices button > span:last-child { color: var(--k-ink-2); font-size: 14px; }
+.kese-star { display: grid; justify-items: center; background: var(--k-surface); border-radius: 20px; padding: 24px 16px 20px; box-shadow: var(--k-shadow); margin-bottom: 18px; font-size: 13.5px; font-weight: 580; }
+.kese-star .kese-icon svg { width: 22px; height: 22px; }
+.kese-star-hub { display: grid; justify-items: center; gap: 4px; }
+.kese-star-hub .kese-icon { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: var(--k-accent); color: var(--k-accent-ink); }
+.kese-star-lines, .kese-star-others { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 120px); justify-content: center; width: 100%; }
+.kese-star-lines i { height: 26px; width: 0; justify-self: center; border-inline-start: 2px dashed var(--k-line-2); margin-top: 6px; }
+.kese-star-lines i.is-on { border-inline-start: 2px solid var(--k-accent); }
+.kese-star-others > span { display: grid; justify-items: center; gap: 3px; text-align: center; color: var(--k-ink-3); padding-top: 6px; overflow: hidden; }
+.kese-star-others > span.is-on { color: var(--k-ink); }
+.kese-star-others > span.is-on .kese-icon { color: var(--k-accent); }
+.kese-request { display: grid; gap: 14px; background: var(--k-accent-soft); border-radius: 20px; padding: 19px 21px; margin-bottom: 18px; }
+.kese-request strong { font-size: 17px; letter-spacing: -0.02em; }
+.kese-request p { color: var(--k-ink-2); font-size: 14px; margin-top: 3px; }
+.kese-request p.kese-warning { color: var(--k-bad); margin-top: 8px; }
+.kese-code { font-size: 42px; font-weight: 660; letter-spacing: 0.12em; line-height: 1; font-feature-settings: "tnum"; color: var(--k-accent); }
+.kese-theme .kese-device { display: flex; align-items: center; gap: 13px; width: 100%; padding: 12px 0; border-bottom: 1px solid var(--k-line); }
+.kese-device .kese-row-text small { white-space: normal; }
+.kese-finger { color: var(--k-ink-3) !important; font-feature-settings: "tnum"; }
+.kese-dot-state { width: 10px; height: 10px; border-radius: 50%; background: var(--k-line-2); flex: none; }
+.kese-dot-state.is-on { background: var(--k-ok); }
+.kese-steps { counter-reset: s; display: grid; gap: 10px; margin-top: 26px !important; color: var(--k-ink-2); font-size: 14px; }
+.kese-steps li { counter-increment: s; display: flex; gap: 12px; }
+.kese-steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 8px; background: var(--k-sunk); color: var(--k-ink); display: grid; place-items: center; font-size: 12.5px; font-weight: 650; flex: none; }
+
+/* ---------- More ---------- */
+
+.kese-menu { background: var(--k-surface); border-radius: 20px; box-shadow: var(--k-shadow); overflow: hidden; }
+.kese-theme .kese-menu > button { display: flex; align-items: center; gap: 15px; width: 100%; padding: 13px 17px; border-bottom: 1px solid var(--k-line); }
+.kese-menu > button:last-child { border: 0; }
+.kese-menu > button:hover { background: var(--k-sunk); }
+.kese-menu > button > span:nth-child(2) { flex: 1; font-weight: 570; }
+.kese-menu small { display: block; font-weight: 400; font-size: 13px; color: var(--k-ink-2); }
+.kese-menu > button > .kese-icon:first-child { color: var(--k-accent); }
+.kese-menu > button > .kese-icon:last-child { color: var(--k-ink-3); }
+.kese-group-dot { width: 11px; height: 11px; border-radius: 4px; background: var(--c); }
+.kese-page.is-reading .kese-section > :is(.kese-field, .kese-switch) + * { margin-top: 18px; }
+.kese-page.is-reading .kese-section > .kese-button { margin-top: 14px; }
+.is-reading .kese-section .kese-field { max-width: 460px; }
+.is-reading > .kese-field { margin-top: 26px; max-width: 460px; }
+.kese-rate { display: grid; grid-template-columns: auto 120px auto auto 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--k-line); font-weight: 580; }
+.kese-rate small { color: var(--k-ink-2); font-weight: 400; font-size: 13px; }
+.is-narrow .kese-rate { grid-template-columns: auto 1fr auto auto auto; }
+.is-narrow .kese-rate small { grid-column: 1 / -1; grid-row: 2; }
+
+.kese-welcome { max-width: 480px; margin: 5vh auto 0; display: grid; gap: 18px; }
+.kese-welcome .kese-mark { width: 54px; height: 54px; }
+.kese-welcome h1 { font-size: 42px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.02; }
+.kese-welcome > p { color: var(--k-ink-2); }
+.kese-welcome .kese-hint { margin: 0 !important; }
+.kese-theme .kese-welcome .kese-button { min-height: 48px; font-size: 16px; }
+.kese-welcome > .kese-link { justify-self: center; }
+.is-narrow .kese-welcome { margin-top: 6px; gap: 15px; }
+
+/* ---------- Windows ---------- */
+
+.modal.kese-sheet { --k-field: var(--k-sunk); background: var(--k-surface); border: 0; border-radius: 22px; padding: 0; width: min(500px, 94vw); max-height: min(90vh, 900px); box-shadow: 0 0 0 1px var(--k-line), 0 34px 80px -20px rgb(0 0 0 / 45%); }
+.modal.kese-sheet.is-wide { width: min(860px, 94vw); }
+.modal.kese-sheet > :is(.modal-close-button, .modal-header) { display: none; }
+.modal.kese-sheet .modal-content { margin: 0; padding: 20px 24px 22px; overflow-y: auto; outline: none; }
+.kese-sheet-head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.kese-sheet-head h2 { flex: 1; font-size: 20px; font-weight: 680; letter-spacing: -0.03em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kese-theme .kese-close { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--k-ink-2); margin-inline-end: -8px; }
+.kese-close:hover { background: var(--k-sunk); color: var(--k-ink); }
+.kese-form, .kese-entry { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.kese-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+.kese-actions .kese-button { min-height: 44px; padding: 0 20px; }
+.kese-form > .kese-segments, .kese-entry > .kese-segments { display: grid; }
+.kese-form > .kese-segments > button { padding-inline: 4px; }
+
+.kese-amount { text-align: center; }
+.kese-amount-line { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--k-line); padding-bottom: 2px; transition: border-color 0.15s; }
+.kese-amount-line:focus-within { border-color: var(--k-accent); }
+.kese-theme .kese-amount-line input { flex: 1; height: 72px; padding: 0; background: none; font-size: calc(56px * var(--size)); font-weight: 640; letter-spacing: -0.045em; box-shadow: none !important; }
+.kese-theme .kese-amount-line input::placeholder { color: var(--k-line-2); }
+.kese-currency { display: inline-flex; align-items: center; gap: 3px; font-weight: 620; font-size: 15px; color: var(--k-ink-2); border-radius: 10px; padding: 8px 10px; }
+.kese-currency.is-choice { background: var(--k-sunk); }
+.kese-amount-note { font-size: 13.5px; color: var(--k-ink-2); min-height: 20px; margin-top: 6px !important; text-align: start; }
+.kese-amount-note.is-wrong { color: var(--k-bad); }
+:is(.kese-currency, .kese-pill) { position: relative; }
+.kese-theme :is(.kese-currency, .kese-pill) > :is(select, input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; }
+:is(.kese-currency, .kese-pill):focus-within { outline: 2px solid var(--k-accent); outline-offset: 1px; }
+.kese-theme .kese-pill > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+
+.kese-accounts-pick { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+.kese-accounts-pick > div { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -24px; padding: 1px 24px; }
+.kese-accounts-pick > div::-webkit-scrollbar { display: none; }
+.kese-accounts-pick small { color: var(--k-ink-3); font-size: 13px; }
+.kese-theme .kese-accounts-pick button { display: flex; align-items: center; gap: 8px; flex: none; padding: 9px 13px; border-radius: 12px; font-weight: 560; font-size: 14px; box-shadow: inset 0 0 0 1px var(--k-line-2); white-space: nowrap; }
+.kese-theme .kese-accounts-pick button.is-on { box-shadow: inset 0 0 0 2px var(--k-accent); background: var(--k-accent-soft); }
+
+.kese-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kese-theme .kese-cat { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 11px 4px 9px; border-radius: 15px; font-size: 12.5px; font-weight: 560; text-align: center; line-height: 1.2; min-height: 76px; background: color-mix(in oklab, var(--c, var(--k-none)) var(--k-tint), var(--k-surface)); transition: transform 0.14s var(--k-ease), background 0.14s; }
+.kese-cat > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.kese-cat .kese-icon { color: color-mix(in oklab, var(--c, var(--k-none)), var(--k-ink) 22%); }
+.kese-cat .kese-icon svg { width: 21px; height: 21px; }
+.kese-cat:active { transform: scale(0.95); }
+.kese-theme .kese-cat.is-on { background: var(--k-ink); color: var(--k-surface); }
+.kese-cat.is-on .kese-icon { color: var(--k-surface); }
+.kese-theme .kese-cat.is-more { background: none; box-shadow: inset 0 0 0 1px var(--k-line-2); color: var(--k-ink-2); }
+.kese-cat.is-archived { opacity: 0.6; }
+.kese-pick.is-small { display: flex; flex-wrap: wrap; }
+.kese-theme .kese-pick.is-small .kese-cat { flex-direction: row; min-height: 38px; padding: 7px 13px 7px 11px; font-size: 14px; border-radius: 12px; gap: 8px; }
+.kese-pick.is-small .kese-cat .kese-icon svg { width: 17px; height: 17px; }
+
+.kese-quick, .kese-known, .kese-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.kese-theme .kese-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 11px; font-size: 13.5px; font-weight: 570; background: var(--k-sunk); color: var(--k-ink); }
+.kese-pill .kese-icon { color: var(--k-ink-2); }
+.kese-pill .kese-icon svg { width: 15px; height: 15px; }
+.kese-theme .kese-pill.is-on { background: var(--k-accent-soft); color: var(--k-accent); }
+.kese-pill.is-on .kese-icon { color: inherit; }
+.kese-form > .kese-pill { justify-self: start; }
+.kese-more-fields { display: grid; gap: 13px; grid-template-columns: minmax(0, 1fr); }
+.kese-more-fields .kese-field:has(> .kese-together) { grid-template-columns: minmax(0, 1fr); }
+
+.kese-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kese-theme .kese-keys button { height: 50px; border-radius: 14px; background: var(--k-sunk); display: grid; place-items: center; font-size: 23px; font-weight: 540; transition: transform 0.08s, background 0.1s; }
+.kese-theme .kese-keys button:active { transform: scale(0.95); background: var(--k-line-2); }
+.kese-theme .kese-keys button.is-soft { background: none; color: var(--k-ink-2); }
+.kese-theme .kese-keys button.is-save { grid-row: span 2; height: auto; background: var(--k-accent); color: var(--k-accent-ink); }
+.kese-theme .kese-keys button.is-save:disabled { background: var(--k-line-2); color: var(--k-surface); }
+.kese-keys .is-save .kese-icon svg { width: 30px; height: 30px; stroke-width: 2.6; }
+
+.kese-colors { display: flex; gap: 9px; flex-wrap: wrap; }
+.kese-theme .kese-colors button { width: 34px; height: 34px; border-radius: 11px; background: var(--c); }
+.kese-theme .kese-colors.is-cards button { width: 44px; height: 29px; border-radius: 8px; background: var(--card); }
+.kese-theme .kese-colors button.is-on { box-shadow: 0 0 0 2px var(--k-surface), 0 0 0 4px var(--k-ink); }
+.kese-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; max-height: 210px; overflow-y: auto; padding: 2px; }
+.kese-theme .kese-icons button { aspect-ratio: 1; border-radius: 11px; display: grid; place-items: center; color: var(--k-ink-2); }
+.kese-icons button:hover { background: var(--k-sunk); }
+.kese-theme .kese-icons button.is-on { background: color-mix(in oklab, var(--c) var(--k-tint), var(--k-surface)); color: color-mix(in oklab, var(--c), var(--k-ink) 22%); box-shadow: inset 0 0 0 2px var(--c); }
+.kese-plan { background: var(--k-sunk); border-radius: 14px; padding: 13px 16px; font-size: 14px; display: grid; gap: 5px; }
+.kese-plan summary { cursor: pointer; }
+.kese-plan ul { margin-top: 6px !important; color: var(--k-ink-2); max-height: 130px; overflow: auto; }
+
+/* Windows come up from below on a phone, close to the thumb. */
+.is-phone .modal-container:has(> .kese-sheet) { align-items: flex-end; justify-content: center; }
+.is-phone .modal.kese-sheet { position: relative; inset: auto; width: 100%; max-width: 560px; max-height: calc(100% - max(env(safe-area-inset-top, 0px), 12px)); height: auto; min-height: 0; margin: 0; border-radius: 26px 26px 0 0; animation: kese-rise 0.3s var(--k-ease); }
+.is-phone .modal.kese-sheet .modal-content { padding: 16px 18px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.is-phone .kese-accounts-pick > div { margin: 0 -18px; padding: 1px 18px; }
+.is-phone .kese-entry { gap: 11px; }
+.is-phone .kese-entry .kese-sheet-head { margin: 0; }
+.is-phone .kese-theme .kese-amount-line input { height: 58px; font-size: calc(46px * var(--size)); }
+.is-phone .kese-entry .kese-cat { min-height: 66px; padding: 9px 3px 6px; font-size: 12px; gap: 4px; }
+.is-phone .kese-entry .kese-pick { gap: 6px; }
+@keyframes kese-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.notice.kese-toast, .kese-toast { display: flex; align-items: center; gap: 14px; }
+.kese-toast button { margin-inline-start: auto; font-weight: 600; background: none; box-shadow: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 2px 6px; height: auto; }
+
+.is-ready .kese-page { animation: kese-in 0.28s var(--k-ease); }
+@keyframes kese-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .kese-theme *, .kese-theme *::before, .kese-theme *::after, .kese-theme { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .kese-ribbon { stroke: CanvasText; }
+  .kese-meter, .kese-segments, .kese-card { border: 1px solid CanvasText; }
+}
