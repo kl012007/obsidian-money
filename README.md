@@ -104,10 +104,11 @@ If a line or a file can't be read, Kese says so, leaves the file alone and write
 In Obsidian 1.16.2 on Linux, with the phone layout that Obsidian can imitate there:
 
 - First start, accounts, a card from purchase to payment, instalments, budgets, the flow chart, import and export, undo, restarting, and moving the folder. Also a damaged file and a deleted folder.
-- Syncing between a hub and two phones: three copies of Obsidian on one computer with LAN Link 0.5.0, paired with copied codes. This included changes to the same entry on both phones while the hub was off, a deletion, phones that were never on at the same time, a device that wasn't approved yet, and one that was removed. The approved devices ended up with the same data, and the other two got nothing.
+- Syncing between a hub and two phones: three copies of Obsidian on one computer with LAN Link 0.5.0, paired with copied codes. This included changes to the same entry on both phones while the hub was off, a deletion, phones that were never on at the same time, a device that wasn't approved yet, and one that was removed. The approved devices ended up with the same data, and the other two got nothing. That was version 1.0.
+- The sync of 1.1, which is part of LAN Link now, between two copies of Obsidian in the same way: choosing and approving, that nothing is sent before that, changes on both while apart, a restart, and updating both from 1.0 without having to approve again. Two phones and removing a device were only tested automatically with it.
 - Automatic tests for amounts, statements, instalments, budgets, the files, and syncing with lost, doubled and swapped messages.
 
-**Not tested yet:** a real iPhone or Android phone, macOS and Windows, a real Wi-Fi between separate devices, LAN Link 0.4.0, changing the same field on two devices at once (only in the automatic tests), a hub that is replaced by another, syncing the folder with Obsidian Sync or iCloud, files from real banks, and years of entries.
+**Not tested yet:** a real iPhone or Android phone, macOS and Windows, a real Wi-Fi between separate devices, changing the same field on two devices at once (only in the automatic tests), a hub that is replaced by another, syncing the folder with Obsidian Sync or iCloud, files from real banks, and years of entries.
 
 ## Build
 
