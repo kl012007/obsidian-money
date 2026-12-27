@@ -52,6 +52,13 @@ Set budgets and expected income under **Budget**. A budget holds from that month
 
 An instalment purchase counts in full in the month you bought it. A setting counts it month by month instead.
 
+## Repeating entries, currencies and CSV
+
+- **Repeat**, under **Details** when you add something, is for salary, rent and subscriptions. They are added on their day, the next time you open Obsidian. **More → Repeating** lists them.
+- **More → Exchange rates** has what one unit of another currency is worth in your main one. One rate is used for all months, also past ones. Without a rate, that currency is left out of the totals, and Kese says so.
+- **More → Import and export** reads a CSV file, and shows what will be added before anything changes. Importing the same file again adds nothing twice. Exports go to `Money/Exports`, also with the command **Export all entries**.
+- **More → Settings** has the main currency, how instalments count, when to remind you of card payments, how numbers look, and the folder.
+
 ## Sync with a hub
 
 One device is the hub, usually a computer. Phones sync with it when both are on the same Wi-Fi with Obsidian open, and the hub passes on what each one changed, even if the phones are never on at the same time. Everything also works offline, and catches up later.
@@ -120,3 +127,7 @@ Please keep in mind this is a personal endeavour filled with some clanker-slop h
 ## Release
 
 Bump `version` in `manifest.json` (and add it to `versions.json`), then push to `main`. A workflow builds and publishes the release.
+
+## License
+
+[MIT](LICENSE)
