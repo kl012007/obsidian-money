@@ -4,7 +4,7 @@ import { BudgetLine, budgetLines, budgetOf, sumsOf } from "../budget";
 import type { Kese } from "../context";
 import { addMonths, dayIn, formatMonth, Month, monthOf } from "../dates";
 import { decimalSign, money, parseAmount, plainAmount } from "../money";
-import { t } from "../strings";
+import { percentText, t } from "../strings";
 import { categoryForm } from "./forms";
 import { Apart, Button, cls, Field, Icon, Meter, Money, Section, SheetHead, Switch, Text, useKese } from "./kit";
 
@@ -44,7 +44,7 @@ export function BudgetRow({ line, month, edit }: { line: BudgetLine; month: Mont
             <span>{category.name}{category.carry && !income && <Icon name="repeat-1" />}</span>
             <span class="kese-budget-left">{over && <Icon name="triangle-alert" />}{income ? t.budget.received(show(line.spent)) : over ? t.budget.over(show(-line.left)) : t.budget.left(show(line.left))}</span>
           </span>
-          <Meter part={part} tone={tone} color={tone ? undefined : book.groupOf(line.category).color} mark={mark} label={`${Math.round(part * 100)}%`} />
+          <Meter part={part} tone={tone} color={tone ? undefined : book.groupOf(line.category).color} mark={mark} label={percentText(part)} />
           <small>
             {income ? t.budget.expected(show(line.amount)) : t.budget.spentOf(show(line.spent), show(line.amount))}
             {line.carried !== 0 && ` ${t.budget.carried(money(line.carried, book.currency, kese.numbers, { plus: true, round: true }))}`}

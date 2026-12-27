@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Day, formatDay, formatMonth, Month } from "../dates";
 import { Across, Box, drawAcross, drawDown, Flow, FlowNode, River } from "../flow";
 import { money, moneyShort } from "../money";
-import { t } from "../strings";
+import { percentText, t } from "../strings";
 import { cls, Icon, useKese, useWidth } from "./kit";
 
 /** A chart with its title, legend, and the same numbers as a table. */
@@ -304,7 +304,7 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
     const over = isOver(flow, node);
     const second =
       flow.mode === "actual"
-        ? node.other !== null && node.kind !== "group" ? (over ? t.flow.over(show(node.value - node.other)) : t.flow.of(show(node.other))) : flow.total ? `${Math.round((node.value / flow.total) * 100)}%` : ""
+        ? node.other !== null && node.kind !== "group" ? (over ? t.flow.over(show(node.value - node.other)) : t.flow.of(show(node.other))) : flow.total ? percentText(node.value / flow.total) : ""
         : node.other !== null ? t.flow.actual(show(node.other)) : "";
     const middle = box.y + box.h / 2;
     let style: Record<string, string | number>;

@@ -3,6 +3,7 @@ import type { VNode } from "preact";
 import type { Files } from "./files";
 import type { Memory, Sync } from "./sync";
 import type { Edit, Store } from "./store";
+import type { Language } from "./strings";
 
 export type Page = "overview" | "activity" | "accounts" | "budget" | "flow" | "devices" | "more";
 export interface Filter {
@@ -28,6 +29,7 @@ export interface LocalSettings {
   folder: string;
   /** How numbers are written, such as "tr". Empty for the way this device does it. */
   numbers: string;
+  language: Language;
 }
 
 /** What the screens get from the plugin. */

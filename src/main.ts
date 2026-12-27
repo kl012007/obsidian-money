@@ -8,7 +8,7 @@ import { money } from "./money";
 import { addDue } from "./recurring";
 import { isDevice } from "./schema";
 import { Edit, newKey, Store } from "./store";
-import { t } from "./strings";
+import { language, speak, t } from "./strings";
 import { Memory, PeerInfo, readMemory, Sync } from "./sync";
 import { Main } from "./ui/app";
 import { openEntry } from "./ui/entry";
@@ -40,7 +40,7 @@ export default class KesePlugin extends Plugin implements Kese {
   files!: Files;
   sync!: Sync;
   memory!: Memory;
-  local: LocalSettings = { folder: "Money", numbers: "" };
+  local: LocalSettings = { folder: "Money", numbers: "", language: "" };
   today = today();
   ready = false;
   private listeners = new Set<() => void>();
@@ -52,6 +52,7 @@ export default class KesePlugin extends Plugin implements Kese {
 
   async onload(): Promise<void> {
     this.local = { ...this.local, ...((await this.loadData()) as Partial<LocalSettings> | null) };
+    speak(this.local.language);
     // These belong to this vault on this device. Plugin settings get copied along with a vault, and these must not.
     const saved = this.app.loadLocalStorage("kese-device") as unknown;
     const device = isDevice(saved) ? saved : newKey(8);
@@ -150,7 +151,7 @@ export default class KesePlugin extends Plugin implements Kese {
       const soon = upcoming(book, this.today).filter((u) => u.what === "due" && daysBetween(this.today, u.day) <= book.remind);
       if (soon.length) this.app.saveLocalStorage("kese-reminded", this.today);
       for (const u of soon) {
-        const text = t.cards.remind(u.card.account.name, money(u.value, u.card.account.currency, this.numbers), when(daysBetween(this.today, u.day)).toLowerCase());
+        const text = t.cards.remind(u.card.account.name, money(u.value, u.card.account.currency, this.numbers), when(daysBetween(this.today, u.day)).toLocaleLowerCase(language));
         const notice = new Notice(text, 15_000);
         notice.messageEl.addEventListener("click", () => this.go({ page: "accounts", id: u.card.account.id }));
       }
@@ -203,6 +204,7 @@ export default class KesePlugin extends Plugin implements Kese {
     return this.local.numbers || navigator.language || getLanguage();
   }
   get dates(): string {
+    if (language === "tr") return "tr";
     return /^en-(US|CA|PH)$|^en$/.test(navigator.language) && !this.local.numbers ? "en-US" : "en-GB";
   }
   get isPhone(): boolean {
@@ -300,7 +302,7 @@ export default class KesePlugin extends Plugin implements Kese {
         await this.files.flush();
         const old = this.app.vault.getAbstractFileByPath(this.files.folder);
         const { adapter } = this.app.vault;
-        if (await adapter.exists(to)) throw new Error(`“${to}” already exists`);
+        if (await adapter.exists(to)) throw new Error(t.settings.folderExists(to));
         const parent = to.split("/").slice(0, -1).join("/");
         if (parent && !(await adapter.exists(parent))) await adapter.mkdir(parent);
         // The "rename" event then changes the setting.
@@ -312,6 +314,7 @@ export default class KesePlugin extends Plugin implements Kese {
       }
     }
     if (set.numbers !== undefined) this.local.numbers = set.numbers;
+    if (set.language !== undefined) speak((this.local.language = set.language));
     await this.saveData(this.local);
     this.changed();
   }
