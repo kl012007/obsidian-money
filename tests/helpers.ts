@@ -34,3 +34,5 @@ export function random(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/** Two stores with the same digest have the same data. */
+export const digest = (store: Store): string[] => [...store.records.all.values()].map((r) => `${r.id} ${r.hash}`).sort();

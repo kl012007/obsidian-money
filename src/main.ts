@@ -1,15 +1,17 @@
 import { debounce, FileView, getLanguage, ItemView, Modal, normalizePath, Notice, Platform, Plugin, PluginSettingTab, Setting, TAbstractFile, TFile, ViewStateResult, WorkspaceLeaf } from "obsidian";
+import { LanLinkClient } from "obsidian-lan-link/src/client";
 import { h, render, VNode } from "preact";
 import { upcoming } from "./cards";
 import type { Kese, LocalSettings, Route } from "./context";
 import { daysBetween, today } from "./dates";
 import { Files } from "./files";
 import { money } from "./money";
+import type { Change } from "./records";
 import { addDue } from "./recurring";
 import { isDevice } from "./schema";
 import { Edit, newKey, Store } from "./store";
 import { language, speak, t } from "./strings";
-import { Memory, PeerInfo, readMemory, Sync } from "./sync";
+import { Memory, readMemory, Sync } from "./sync";
 import { Main } from "./ui/app";
 import { openEntry } from "./ui/entry";
 import { Context } from "./ui/kit";
@@ -17,23 +19,6 @@ import { when } from "./ui/lists";
 import { exportAll } from "./ui/more";
 
 const VIEW = "kese-view";
-const LINK = "lan-link";
-
-/** The part of LAN Link's API that is used here. See github.com/kl012007/obsidian-lan-link */
-interface LanLink {
-  version: number;
-  open(): void;
-  channel(id: string): {
-    send(data: unknown, to?: string): void;
-    onMessage(cb: (data: unknown, from?: PeerInfo) => void): () => void;
-    /** Came with LAN Link 0.4.0. */
-    onPeers?(cb: (peers: PeerInfo[]) => void): () => void;
-  };
-}
-interface Plugins {
-  plugins: Record<string, { api?: LanLink } | undefined>;
-  manifests: Record<string, unknown>;
-}
 
 export default class KesePlugin extends Plugin implements Kese {
   store!: Store;
@@ -44,9 +29,9 @@ export default class KesePlugin extends Plugin implements Kese {
   today = today();
   ready = false;
   private listeners = new Set<() => void>();
-  private channel: ReturnType<LanLink["channel"]> | null = null;
-  private lanLink: LanLink | null = null;
-  private detach: (() => void)[] = [];
+  private client: LanLinkClient<Change[]> | null = null;
+  private linked = false;
+  private linkBefore: Kese["link"] = "missing";
   private asked = new Set<string>();
   private sheets = new Set<Modal>();
 
@@ -78,33 +63,27 @@ export default class KesePlugin extends Plugin implements Kese {
     await this.files.load();
     this.store.onChange((changes, origin) => {
       if (origin !== "file") this.files.save(changes);
+      this.client?.touch(200);
       this.changed();
     });
     const write = () => this.app.saveLocalStorage("kese-sync", this.memory);
     const remember = debounce(write, 500);
     const decided = () => JSON.stringify([this.memory.role, Object.keys(this.memory.approved), this.memory.hub?.peer, this.memory.hub?.state]);
     let before = decided();
-    this.sync = new Sync(
-      this.store,
-      this.memory,
-      (data, to) => {
-        if (!this.channel) throw new Error("Not connected");
-        this.channel.send(data, to);
-      },
-      () => this.deviceName,
-      () => {
-        // What a person decided about devices must not get lost if the app is closed right after.
-        if (before !== (before = decided())) write();
-        remember();
-        this.announce();
-        this.changed();
-      }
-    );
+    this.sync = new Sync(this.store, this.memory, () => {
+      // What a person decided about devices must not get lost if the app is closed right after.
+      if (before !== (before = decided())) write();
+      remember();
+      this.follow();
+      this.announce();
+      this.changed();
+    });
+    this.client = new LanLinkClient(this, this.manifest.id, this.sync.options);
+    this.sync.link = () => this.client?.sync ?? null;
     this.ready = true;
     this.newDay();
     this.changed();
-    this.attach();
-    this.registerEvent(this.app.workspace.on("lan-link:ready" as "quit", () => this.attach()));
+    this.follow();
     this.registerInterval(window.setInterval(() => this.tick(), 1000));
 
     const refresh = debounce(() => void this.files.refresh(), 800, true);
@@ -126,7 +105,6 @@ export default class KesePlugin extends Plugin implements Kese {
   }
 
   onunload(): void {
-    this.detach.forEach((run) => run());
     this.sheets.forEach((s) => s.close());
     if (this.ready) void this.files.stop();
   }
@@ -134,8 +112,7 @@ export default class KesePlugin extends Plugin implements Kese {
   private tick(): void {
     if (today() !== this.today) this.newDay();
     // LAN Link can be turned on, off or updated at any time.
-    const api = (this.app as unknown as { plugins: Plugins }).plugins.plugins[LINK]?.api ?? null;
-    if (api !== this.lanLink) this.attach();
+    if (this.linkBefore !== (this.linkBefore = this.link)) this.changed();
     this.sync.tick();
   }
 
@@ -162,30 +139,22 @@ export default class KesePlugin extends Plugin implements Kese {
   // LAN Link
 
   get link(): Kese["link"] {
-    const all = (this.app as unknown as { plugins: Plugins }).plugins;
-    if (!all.plugins[LINK]?.api) return all.manifests[LINK] ? "off" : "missing";
-    return this.channel ? "ready" : "old";
+    return this.client?.state ?? "missing";
   }
   get deviceName(): string {
     return (this.app.loadLocalStorage("lan-link-device-name") as string | null) ?? (Platform.isIosApp ? "iPhone" : Platform.isAndroidApp ? "Android" : t.name);
   }
   openLink(): void {
-    this.lanLink?.open();
+    this.client?.open();
   }
 
-  private attach(): void {
-    this.detach.forEach((run) => run());
-    [this.detach, this.channel] = [[], null];
-    this.lanLink = (this.app as unknown as { plugins: Plugins }).plugins.plugins[LINK]?.api ?? null;
-    if (this.lanLink?.version === 1) {
-      const channel = this.lanLink.channel(this.manifest.id);
-      if (channel.onPeers) {
-        this.channel = channel;
-        this.detach = [channel.onMessage((data, from) => this.sync.receive(data, from)), channel.onPeers((peers) => this.sync.setPeers(peers))];
-      }
-    }
-    if (!this.channel) this.sync.setPeers([]);
-    this.changed();
+  /** Other devices only find out that Kese is here once a person chose what this device is. */
+  private follow(): void {
+    const on = this.memory.role !== "off";
+    if (on === this.linked) return;
+    this.linked = on;
+    if (on) this.client?.start();
+    else this.client?.stop();
   }
 
   /** Someone asks to be let in while the hub is doing something else. */

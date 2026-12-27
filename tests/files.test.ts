@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Files } from "../src/files";
 import { Store } from "../src/store";
 import { MemoryDisk } from "./disk";
-import { account, random, tx } from "./helpers";
+import { account, random, tx, digest } from "./helpers";
 
 async function open(disk: MemoryDisk, device: string, now = "2026-03-15T10:00:00Z") {
   const store = new Store(device);
@@ -11,7 +11,6 @@ async function open(disk: MemoryDisk, device: string, now = "2026-03-15T10:00:00
   store.onChange((changes, origin) => origin !== "file" && files.save(changes));
   return { store, files };
 }
-const digest = (s: Store) => s.records.digest();
 const A = "Money/2026-03 aaa.jsonl";
 
 describe("data files", () => {

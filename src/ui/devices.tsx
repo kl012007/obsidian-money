@@ -47,8 +47,10 @@ export function Devices() {
   const { memory, sync } = kese;
   const approved = Object.entries(memory.approved);
   const problem = (peer: string) => {
-    const e = sync.errors.get(peer);
-    return e && <p class="kese-warning"><Icon name="triangle-alert" />{e.what === "refused-data" ? t.hub.refusedData(e.count ?? 1) : t.hub.sendFailed}</p>;
+    const p = sync.problem(peer);
+    // The hub's own versions of this are at the top.
+    if (!p || (memory.hub && p.what in t.hub.statesText)) return null;
+    return <p class="kese-warning"><Icon name="triangle-alert" />{p.what === "refused-data" ? t.hub.refusedData(p.count) : p.what === "send" ? t.hub.sendFailed : t.hub.statesText[p.what]}</p>;
   };
   const link = kese.link;
   return (
@@ -137,7 +139,7 @@ export function Devices() {
                     <strong>{sync.silent ? t.hub.silent(memory.hub.name) : t.hub.asking(memory.hub.name)}</strong>
                     <p>{sync.silent ? t.hub.silentText : t.hub.askingText}</p>
                   </div>
-                  <span class="kese-code">{memory.hub.code}</span>
+                  {sync.code && <span class="kese-code">{sync.code}</span>}
                 </div>
               ) : memory.hub.state !== "linked" ? (
                 <div class="kese-notice">
@@ -145,7 +147,7 @@ export function Devices() {
                   <div>
                     <strong>{t.hub.states[memory.hub.state](memory.hub.name)}</strong>
                     <p>{t.hub.statesText[memory.hub.state]}</p>
-                    <Button onClick={() => sync.askAgain()}>{t.hub.askAgain}</Button>
+                    {memory.hub.state !== "older" && memory.hub.state !== "newer" && <Button onClick={() => sync.askAgain()}>{t.hub.askAgain}</Button>}
                   </div>
                 </div>
               ) : null}

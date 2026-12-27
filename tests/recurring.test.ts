@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { addDue, daysOf, nextDay } from "../src/recurring";
 import type { Json } from "../src/records";
 import type { Store } from "../src/store";
-import { account, newStore } from "./helpers";
+import { account, newStore, digest } from "./helpers";
 
 const rule = (s: Store, set: Record<string, Json> = {}) =>
   s.edit([{ id: "rule:rent", set: { sum: { type: "expense", amount: 500, currency: "TRY", account: "acc:bank" }, category: "", payee: "Landlord", note: "", tags: [], every: "month", step: 1, start: "2026-01-31", end: "", since: "2026-01-31", ...set } }]);
 const both = (a: Store, b: Store) => {
   a.merge([...b.records.all.keys()].flatMap((id) => b.records.changesOf(id)), "b");
   b.merge([...a.records.all.keys()].flatMap((id) => a.records.changesOf(id)), "a");
-  expect(a.records.digest()).toEqual(b.records.digest());
+  expect(digest(a)).toEqual(digest(b));
 };
 
 describe("repeating", () => {
