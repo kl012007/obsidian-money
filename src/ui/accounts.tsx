@@ -142,7 +142,7 @@ function series(kese: ReturnType<typeof useKese>, account: Account, sign: 1 | -1
   const from = [monthOf(first), addMonths(monthOf(kese.today), -11)].sort()[1];
   const n = Math.max(15, daysBetween(first, kese.today) + 1);
   const days = n <= 100 ? Array.from({ length: n }, (_, i) => addDays(kese.today, i - n + 1)) : [...monthsFrom(from, addMonths(monthOf(kese.today), -1)).map((m) => dayIn(m, 31)), kese.today];
-  return days.map((day) => ({ day, value: sign * book.balance(account.id, day) || 0 }));
+  return days.map((day) => ({ day, value: sign * book.balance(account.id, day, true) || 0 }));
 }
 function Balance({ account }: { account: Account }) {
   const kese = useKese();

@@ -14,7 +14,7 @@ export function account(store: Store, key: string, set: Record<string, Json> = {
   return id;
 }
 export function category(store: Store, key: string, group = "", kind = "expense", more: Record<string, Json> = {}): string {
-  const id = `cat:${key}`;
+  const id = `cat:${key.toLowerCase()}`;
   store.edit([{ id, set: { name: key, kind, group, ...more } }]);
   return id;
 }

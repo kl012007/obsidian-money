@@ -125,14 +125,16 @@ export function money(value: Minor, currency: string, locale: string, options?: 
   return p.symbolFirst ? `${p.sign}${p.symbol}${wide}${p.whole}${p.fraction}` : `${p.sign}${p.whole}${p.fraction}\u00a0${p.symbol}`;
 }
 
-/** Short, for charts: ₺12K. */
-export const moneyShort = (value: Minor, currency: string, locale: string): string => {
-  const x = value / 10 ** decimals(currency);
-  const small = Math.abs(x) < 10_000;
-  return format(locale, currency, { notation: small ? "standard" : "compact", minimumFractionDigits: 0, maximumFractionDigits: small || Math.abs(x) >= 100_000 ? 0 : 1 })
-    .format(x)
-    .replace("-", "−");
-};
+/** Short, for charts: ₺12.5K. The letters are English like all other words, because "100 B" is a hundred thousand in Turkish. */
+export function moneyShort(value: Minor, currency: string, locale: string): string {
+  const x = Math.abs(value) / 10 ** decimals(currency);
+  const step = x < 9_999.5 ? 0 : x < 999_500 ? 1 : x < 999_500_000 ? 2 : 3;
+  const scaled = x / 1000 ** step;
+  const text = new Intl.NumberFormat(locale, { maximumFractionDigits: step && scaled < 99.95 ? 1 : 0 }).format(scaled) + ["", "K", "M", "B"][step];
+  const p = moneyParts(0, currency, locale);
+  const wide = /^\p{L}{2,}$/u.test(p.symbol) ? "\u00a0" : "";
+  return (value < 0 && scaled >= 0.5 ? "−" : "") + (p.symbolFirst ? p.symbol + wide + text : `${text}\u00a0${p.symbol}`);
+}
 
 /** As plain text to edit or export: "1234.50", with the wanted decimal sign. */
 export function plainAmount(value: Minor, currency: string, sign: "." | "," = "."): string {

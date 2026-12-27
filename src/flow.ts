@@ -125,85 +125,107 @@ export interface Picture {
 const n1 = (x: number) => Math.round(x * 100) / 100;
 /** Below this a line can't be seen. Only used for drawing, never for adding up. */
 const THIN = 1.5;
-const LABEL = 34;
+/** Room for a label of two lines, or of one if there isn't enough space. */
+const LABELS = [36, 22] as const;
 
-/** From left to right: sources, the total, groups, categories. For wide screens. */
-export function drawAcross(flow: Flow, width: number, minHeight = 420): Picture {
+export interface Across extends Picture {
+  /** Labels have only one line. */
+  tight: boolean;
+}
+
+/**
+ * From left to right: sources, the total, groups, categories. For wide screens. As high as `wanted`, if every name still gets
+ * its place. All ribbons between two columns are in the same order on both sides, so none of them cross.
+ */
+export function drawAcross(flow: Flow, width: number, wanted = 560): Across {
   const bar = 6;
-  const labels = Math.min(190, width * 0.2);
-  const columns = [labels, labels + (width - 2 * labels) * 0.3, labels + (width - 2 * labels) * 0.66, width - labels - bar].map(n1);
-  const least = flow.total * 0.012;
+  const [before, after] = [Math.min(170, width * 0.17), Math.min(250, width * 0.26)];
+  const inner = width - before - after - bar;
+  const columns = [before, before + inner * 0.27, before + inner * 0.62, width - after - bar].map(n1);
+  const least = flow.total * 0.008;
   const sources = foldSmall(flow.sources, least);
-  const groups = flow.groups.map((g) => ({ ...g, children: foldSmall(g.children, least) }));
-  const rows = groups.reduce((n, g) => n + g.children.length, 0) + (flow.left ? 1 : 0);
-  const scale = Math.max(minHeight * 0.62, Math.min(rows * 24, 460)) / (flow.total || 1);
+  const branches = [
+    ...flow.groups.map((g) => ({ node: g as FlowNode, children: foldSmall(g.children, least) })),
+    ...(flow.left ? [{ node: flow.left, children: [flow.left] }] : []),
+  ];
+  const [gap, space] = [3, 13];
+  const total = flow.total || 1;
+  const needs = (scale: number, label: number) => ({
+    left: sources.reduce((sum, s) => sum + Math.max(s.value * scale, label) + gap, -gap),
+    right: branches.reduce((sum, b) => b.children.reduce((x, c) => x + Math.max(c.value * scale, label) + gap, sum - gap + space), -space),
+  });
+  // The largest scale that fits. If the bands would get too thin, labels take less space instead.
+  const fit = (label: number) => {
+    let [low, high] = [0, (wanted * 0.72) / total];
+    for (let i = 0; i < 30; i++) {
+      const mid = (low + high) / 2;
+      const { left, right } = needs(mid, label);
+      if (Math.max(left, right, mid * total) <= wanted) low = mid;
+      else high = mid;
+    }
+    return low;
+  };
+  const tight = fit(LABELS[0]) * total < wanted * 0.4;
+  const label = LABELS[tight ? 1 : 0];
+  const scale = Math.max(fit(label), (wanted * 0.4) / total);
   const size = (v: Minor) => v * scale;
+  const { left, right } = needs(scale, label);
+  const height = Math.max(left, right, size(flow.total), wanted);
+
   const boxes: Box[] = [];
   const ribbons: Ribbon[] = [];
-
-  // The last column needs most space, so the others are placed around it.
-  let y = 0;
-  const middles: { node: FlowNode; top: number; bottom: number }[] = [];
-  const ends = new Map<string, number>();
-  for (const g of [...groups, ...(flow.left ? [flow.left] : [])]) {
-    const children: FlowNode[] = g.kind === "group" ? (g as FlowGroup).children : [g];
-    const top = y;
-    for (const c of children) {
-      const slot = Math.max(size(c.value), LABEL);
-      ends.set(c.id, y + (slot - size(c.value)) / 2);
-      y += slot + 4;
-    }
-    middles.push({ node: g, top, bottom: y - 4 });
-    y += 14;
-  }
-  const right = y - 18;
-  const leftSize = sources.reduce((sum, s) => sum + Math.max(size(s.value), LABEL) + 6, -6);
-  const height = Math.max(right, leftSize, size(flow.total), minHeight);
-  const lift = (height - right) / 2;
-
   const totalTop = (height - size(flow.total)) / 2;
   boxes.push({ node: null, x: columns[1], y: n1(totalTop), w: bar, h: n1(size(flow.total)) });
+
+  let y = (height - right) / 2;
   let from = totalTop;
-  // Groups are as close to their categories as they can be without overlapping.
-  let floor = 0;
-  for (const { node, top, bottom } of middles) {
+  for (const { node, children } of branches) {
     const h = size(node.value);
-    const isGroup = node.kind === "group"; // the rest goes straight to the last column
-    const at = Math.max(floor, lift + (top + bottom - h) / 2);
-    floor = at + h + 8;
-    const x = isGroup ? columns[2] : columns[3];
-    ribbons.push({ id: node.id, node, path: across(columns[1] + bar, from, x, isGroup ? at : lift + ends.get(node.id)!, h), thickness: h });
-    boxes.push({ node, x, y: n1(isGroup ? at : lift + ends.get(node.id)!), w: bar, h: n1(Math.max(h, THIN)) });
-    from += h;
-    if (!isGroup) continue;
-    let inside = at;
-    for (const c of (node as FlowGroup).children) {
-      const ch = size(c.value);
-      const to = lift + ends.get(c.id)!;
-      ribbons.push({ id: c.id, node: c, path: across(columns[2] + bar, inside, columns[3], to, ch), thickness: ch });
-      boxes.push({ node: c, x: columns[3], y: n1(to), w: bar, h: n1(Math.max(ch, THIN)) });
-      inside += ch;
+    const top = y;
+    const ends = children.map((c) => {
+      const slot = Math.max(size(c.value), label);
+      const at = y + (slot - size(c.value)) / 2;
+      y += slot + gap;
+      return at;
+    });
+    const at = (top + y - gap - h) / 2;
+    y += space - gap;
+    if (node.kind === "left") {
+      ribbons.push({ id: node.id, node, path: across(columns[1] + bar, from, columns[2], at, h, columns[3]), thickness: h });
+      boxes.push({ node, x: columns[3], y: n1(at), w: bar, h: n1(Math.max(h, THIN)) });
+      continue;
     }
+    ribbons.push({ id: node.id, node, path: across(columns[1] + bar, from, columns[2], at, h), thickness: h });
+    boxes.push({ node, x: columns[2], y: n1(at), w: bar, h: n1(Math.max(h, THIN)) });
+    from += h;
+    let inside = at;
+    children.forEach((c, i) => {
+      const ch = size(c.value);
+      ribbons.push({ id: c.id, node: c, path: across(columns[2] + bar, inside, columns[3], ends[i], ch), thickness: ch });
+      boxes.push({ node: c, x: columns[3], y: n1(ends[i]), w: bar, h: n1(Math.max(ch, THIN)) });
+      inside += ch;
+    });
   }
-  let top = (height - leftSize) / 2;
+  let top = (height - left) / 2;
   let into = totalTop;
   for (const s of sources) {
     const h = size(s.value);
-    const slot = Math.max(h, LABEL);
+    const slot = Math.max(h, label);
     const at = top + (slot - h) / 2;
     ribbons.push({ id: s.id, node: s, path: across(columns[0] + bar, at, columns[1], into, h), thickness: h });
     boxes.push({ node: s, x: columns[0], y: n1(at), w: bar, h: n1(Math.max(h, THIN)) });
     into += h;
-    top += slot + 6;
+    top += slot + gap;
   }
-  return { width, height: Math.ceil(height), boxes, ribbons };
+  return { width, height: Math.ceil(height), boxes, ribbons, tight };
 }
 
-function across(x0: number, y0: number, x1: number, y1: number, size: number): string {
+/** A band from one column to the next, and straight on to `end` from there. */
+function across(x0: number, y0: number, x1: number, y1: number, size: number, end = x1): string {
   const h = Math.max(size, THIN);
   const m = n1((x0 + x1) / 2);
   const [a, b, c, d] = [y0, y1, y1 + h, y0 + h].map(n1);
-  return `M${n1(x0)} ${a}C${m} ${a} ${m} ${b} ${n1(x1)} ${b}V${c}C${m} ${c} ${m} ${d} ${n1(x0)} ${d}Z`;
+  return `M${n1(x0)} ${a}C${m} ${a} ${m} ${b} ${n1(x1)} ${b}H${n1(end)}V${c}H${n1(x1)}C${m} ${c} ${m} ${d} ${n1(x0)} ${d}Z`;
 }
 
 export interface River extends Picture {

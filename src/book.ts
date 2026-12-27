@@ -132,11 +132,14 @@ export class Book {
     return value;
   }
 
-  /** What is in an account at the end of a day. Below zero is debt. */
-  balance(id: string, day: Day): Minor {
+  /**
+   * What is in an account at the end of a day. Below zero is debt. With `always`, the opening balance counts for earlier days as
+   * well: money that was there before it was written down here isn't a gain.
+   */
+  balance(id: string, day: Day, always = false): Minor {
     const account = this.accounts.get(this.purse(id));
     if (!account) return 0;
-    let value = account.opening.date <= day ? account.opening.amount : 0;
+    let value = always || account.opening.date <= day ? account.opening.amount : 0;
     for (const tx of this.of(account.id)) if (tx.date <= day) value += this.effect(tx, account.id) ?? 0;
     return value;
   }

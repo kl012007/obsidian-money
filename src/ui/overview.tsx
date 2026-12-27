@@ -15,7 +15,7 @@ import { dayName, TxRow, when } from "./lists";
 import { accountForm } from "./forms";
 
 /** Everything owned, less everything owed, on a day. */
-export const worth = (book: Book, day: Day) => book.total([...book.accounts.values()].filter((a) => a.kind !== "debit").map((a) => ({ value: book.balance(a.id, day), currency: a.currency })));
+export const worth = (book: Book, day: Day) => book.total([...book.accounts.values()].filter((a) => a.kind !== "debit").map((a) => ({ value: book.balance(a.id, day, true), currency: a.currency })));
 
 export function Overview() {
   const kese = useKese();
@@ -70,9 +70,10 @@ export function Overview() {
           </p>
           <Apart apart={now.apart} />
         </div>
-        <Line data={line} currency={book.currency} name={t.overview.worth} height={150} axis={false} />
+        {book.txs.length > 0 && <Line data={line} currency={book.currency} name={t.overview.worth} height={150} axis={false} />}
       </section>
 
+      <div class="kese-column">
       <Section class="is-month" title={formatMonth(month, kese.dates, { month: "long" })} action={<button class="kese-link" onClick={() => kese.go({ page: "flow" })}>{t.overview.toFlow}<Icon name="arrow-right" /></button>}>
         <div class="kese-inout">
           <button onClick={() => kese.go({ page: "activity", filter: { type: "income", from: `${month}-01`, to: dayIn(month, 31) } })}>
@@ -89,15 +90,20 @@ export function Overview() {
           </div>
         </div>
         <Apart apart={apart} short />
-        <Figure
+        {months.some((m) => m.income || m.spending) && <Figure
           legend={[{ name: t.words.income, tone: "in" }, { name: t.words.spending, tone: "out" }]}
           head={[t.words.month, t.words.income, t.words.spending]}
           rows={months.map((m) => [formatMonth(m.month, kese.dates), money(m.income, book.currency, kese.numbers), money(m.spending, book.currency, kese.numbers)])}
         >
           <MonthColumns data={months} currency={book.currency} now={month} onPick={(m) => kese.go({ page: "activity", filter: { from: `${m}-01`, to: dayIn(m, 31), title: formatMonth(m, kese.dates) } })} />
-        </Figure>
+        </Figure>}
       </Section>
-
+      <Section class="is-recent" title={t.overview.recent} action={<button class="kese-link" onClick={() => kese.go({ page: "activity" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
+        {book.txs.filter((x) => x.date <= today).slice(0, 7).map((tx) => <TxRow key={tx.id} tx={tx} />)}
+        {!book.txs.length && <Empty icon="receipt" title={t.activity.empty} text={t.activity.emptyText}><Button kind="main" icon="plus" onClick={() => openEntry(kese)}>{t.entry.title}</Button></Empty>}
+      </Section>
+      </div>
+      <div class="kese-column">
       {cards.length > 0 && (
         <Section class="is-cards" title={t.overview.cards} action={<button class="kese-link" onClick={() => kese.go({ page: "accounts" })}>{t.overview.allAccounts}<Icon name="arrow-right" /></button>}>
           <div class="kese-cards">{cards.map((c) => <CardFace key={c.account.id} card={c} small onClick={() => kese.go({ page: "accounts", id: c.account.id })} />)}</div>
@@ -128,12 +134,6 @@ export function Overview() {
       <Section class="is-budgets" title={t.pages.budget} action={<button class="kese-link" onClick={() => kese.go({ page: "budget" })}>{worst.length ? t.words.all : t.budget.set}<Icon name="arrow-right" /></button>}>
         {worst.length ? worst.map((l) => <BudgetRow key={l.category} line={l} month={month} />) : <p class="kese-say">{t.budget.none}</p>}
       </Section>
-
-      <Section class="is-recent" title={t.overview.recent} action={<button class="kese-link" onClick={() => kese.go({ page: "activity" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
-        {book.txs.filter((x) => x.date <= today).slice(0, 7).map((tx) => <TxRow key={tx.id} tx={tx} />)}
-        {!book.txs.length && <Empty icon="receipt" title={t.activity.empty} text={t.activity.emptyText}><Button kind="main" icon="plus" onClick={() => openEntry(kese)}>{t.entry.title}</Button></Empty>}
-      </Section>
-
       {coming.length > 0 && (
         <Section class="is-coming" title={t.overview.coming} action={<button class="kese-link" onClick={() => kese.go({ page: "more", id: "recurring" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
           <ul class="kese-coming">
@@ -147,6 +147,7 @@ export function Overview() {
           </ul>
         </Section>
       )}
+      </div>
     </div>
   );
 }

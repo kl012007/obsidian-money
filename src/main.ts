@@ -223,7 +223,13 @@ export default class KesePlugin extends Plugin implements Kese {
   }
 
   change(edits: Edit[], message?: string): void {
-    const undo = this.store.edit(edits);
+    let undo: () => void;
+    try {
+      undo = this.store.edit(edits);
+    } catch (e) {
+      new Notice((e as Error).message, 0);
+      throw e;
+    }
     addDue(this.store, this.today);
     if (message) this.notify(message, undo);
   }
@@ -251,8 +257,10 @@ export default class KesePlugin extends Plugin implements Kese {
       render(h(Context.Provider, { value: this as Kese, children: view(() => modal.close()) }), modal.contentEl);
       // On a phone this would bring up the keyboard, over half of the window.
       const first = modal.contentEl.querySelector<HTMLElement>("[data-autofocus]:not([data-autofocus=false])");
-      if (first && (!this.isPhone || options.label === "entry")) first.focus();
-      else modal.contentEl.tabIndex = -1, modal.contentEl.focus();
+      const focus = () => (first && (!this.isPhone || options.label === "entry") ? first : modal.contentEl).focus();
+      modal.contentEl.tabIndex = -1;
+      focus();
+      window.setTimeout(focus); // Obsidian moves it to the window itself after this
     };
     modal.onClose = () => {
       this.sheets.delete(modal);
@@ -329,9 +337,15 @@ class KeseView extends ItemView {
   constructor(leaf: WorkspaceLeaf, private plugin: KesePlugin) {
     super(leaf);
   }
-  getViewType = () => VIEW;
-  getDisplayText = () => t.name;
-  getIcon = () => "wallet";
+  getViewType(): string {
+    return VIEW;
+  }
+  getDisplayText(): string {
+    return t.name;
+  }
+  getIcon(): string {
+    return "wallet";
+  }
 
   getState(): Record<string, unknown> {
     return { ...super.getState(), page: this.route.page, id: this.route.id };

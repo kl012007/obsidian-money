@@ -1,7 +1,7 @@
 import { ComponentChildren } from "preact";
-import { useMemo, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Day, formatDay, formatMonth, Month } from "../dates";
-import { Box, drawAcross, drawDown, Flow, FlowNode, River } from "../flow";
+import { Across, Box, drawAcross, drawDown, Flow, FlowNode, River } from "../flow";
 import { money, moneyShort } from "../money";
 import { t } from "../strings";
 import { cls, Icon, useKese, useWidth } from "./kit";
@@ -49,7 +49,7 @@ export function Figure({ title, legend, head, rows, children, class: extra }: { 
 
 export function Tip({ x, y, width, title, rows }: { x: number; y: number; width: number; title: string; rows: { name: string; value: string; tone?: string }[] }) {
   return (
-    <div class="kese-tip" style={{ left: Math.min(Math.max(x, 84), Math.max(84, width - 84)), top: y }}>
+    <div class="kese-tip" style={{ left: `${Math.min(Math.max(x, 84), Math.max(84, width - 84))}px`, top: `${y}px` }}>
       <small>{title}</small>
       {rows.map((r) => (
         <span key={r.name}>
@@ -239,7 +239,9 @@ export function nodeName(kese: ReturnType<typeof useKese>, node: FlowNode, mode:
   }
 }
 
-const isOver = (flow: Flow, n: FlowNode) => flow.mode === "actual" && (n.kind === "category" || n.kind === "group") && n.other !== null && n.value > n.other;
+const isOver = (flow: Flow, n: FlowNode) => flow.mode === "actual" && n.kind === "category" && n.other !== null && n.value > n.other;
+
+const px = (style: Record<string, string | number>) => Object.fromEntries(Object.entries(style).map(([k, v]) => [k, typeof v === "number" ? `${v}px` : v]));
 
 /** The flow from income to categories. On a narrow screen it runs from top to bottom. */
 export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: string; onPick: (node: FlowNode | null) => void }) {
@@ -248,7 +250,22 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
   const width = useWidth(ref);
   const [hover, setHover] = useState<string | null>(null);
   const narrow = width < 680;
-  const picture = useMemo(() => (width ? (narrow ? drawDown(flow, width) : drawAcross(flow, width)) : null), [flow, width, narrow]);
+  const [space, setSpace] = useState(560);
+  // The whole chart should be on the screen at once.
+  useLayoutEffect(() => {
+    const scroller = ref.current?.closest(".kese-scroll");
+    if (!scroller) return;
+    const measure = () => {
+      const top = ref.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      setSpace(Math.round(Math.max(400, Math.min(860, scroller.clientHeight - top - 24))));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(scroller);
+    return () => watch.disconnect();
+  }, []);
+  const picture = useMemo(() => (width ? (narrow ? drawDown(flow, width) : drawAcross(flow, width, space)) : null), [flow, width, narrow, space]);
+  const tight = !narrow && !!(picture as Across | null)?.tight;
   /** A group lights up with its categories, and a category with its group. */
   const lit = (n: FlowNode) => {
     if (!hover) return true;
@@ -273,12 +290,12 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
     const river = narrow ? (picture as River) : null;
     if (!node) {
       return river ? (
-        <button key="total" class="kese-flow-label is-total" style={{ left: river.trunk + 14, top: river.middle + 2, width: width - river.trunk - 14 }} {...target(null)}>
+        <button key="total" class="kese-flow-label is-total" style={px({ left: river.trunk + 14, top: river.middle + 2, width: width - river.trunk - 14 })} {...target(null)}>
           <strong>{show(flow.total)}</strong>
           <span>{total}</span>
         </button>
       ) : (
-        <button key="total" class="kese-flow-label is-total" style={{ left: box.x + 3, top: box.y - 6, transform: "translate(-50%, -100%)" }} {...target(null)}>
+        <button key="total" class="kese-flow-label is-total" style={px({ left: box.x + 3, top: box.y - 6, transform: "translate(-50%, -100%)" })} {...target(null)}>
           <strong>{show(flow.total)}</strong>
           <span>{total}</span>
         </button>
@@ -301,10 +318,11 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
       style =
         node.kind === "source" || node.kind === "short" ? { right: width - box.x + 10, top: middle, transform: "translateY(-50%)", maxWidth: box.x - 10 } :
         outside ? { left: box.x + box.w + 10, top: middle, transform: "translateY(-50%)", maxWidth: width - box.x - box.w - 10 } :
-        { left: box.x + box.w + 10, top: middle, transform: "translateY(-50%)", maxWidth: 170 };
+        // On a wide band the name is on it, otherwise above it.
+        box.h > 30 ? { left: box.x + box.w + 10, top: middle, transform: "translateY(-50%)", maxWidth: 210 } : { left: box.x, top: box.y - 1, transform: "translateY(-100%)", maxWidth: 210 };
     }
     return (
-      <button key={node.id} class={cls("kese-flow-label", `is-${node.kind}`, over && "is-over", !lit(node) && "is-dim", !river && (node.kind === "source" || node.kind === "short") && "is-right")} style={style} {...target(node)}>
+      <button key={node.id} class={cls("kese-flow-label", `is-${node.kind}`, over && "is-over", !lit(node) && "is-dim", !river && (node.kind === "source" || node.kind === "short") && "is-right")} style={px(style)} {...target(node)}>
         <span class="kese-flow-name">
           {(over || node.kind === "short") && <Icon name="triangle-alert" />}
           {nodeName(kese, node, flow.mode)}
@@ -317,7 +335,7 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
   };
 
   return (
-    <div class={cls("kese-flow", narrow && "is-narrow")} ref={ref} style={{ height: picture?.height }}>
+    <div class={cls("kese-flow", narrow && "is-narrow", tight && "is-tight")} ref={ref} style={{ height: `${picture?.height ?? 0}px` }}>
       {picture && (
         <>
           <svg width={width} height={picture.height} role="group" aria-label={t.flow.title} key={`${flow.mode}-${narrow}`}>

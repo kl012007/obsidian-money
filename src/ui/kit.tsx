@@ -51,7 +51,7 @@ export function Apart({ apart, short }: { apart: Totals["apart"]; short?: boolea
   const list = [...apart].map(([c, v]) => money(v, c, kese.numbers)).join(", ");
   return (
     <button class="kese-apart" onClick={() => kese.go({ page: "more", id: "rates" })}>
-      <Icon name="split" />
+      <Icon name="coins" />
       <span>{short ? t.money.apartShort(list) : t.money.apart(list)}</span>
     </button>
   );
