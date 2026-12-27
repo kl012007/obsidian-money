@@ -13,6 +13,7 @@ Your money in Obsidian: income, spending, accounts and credit cards, with budget
 - **Several currencies.** They are never added up without a rate that you enter.
 - **Import and export** as CSV, for example from your bank's website.
 - **Sync with your other devices** over your own Wi-Fi, with [LAN Link](https://github.com/kl012007/obsidian-lan-link). No account or server.
+- **English and Turkish.** It follows the language of Obsidian, or choose one in Kese's settings.
 - **Stays in your vault**, in plain text. Kese makes no network requests of its own.
 
 Kese is a notebook for your own numbers. It isn't financial advice, and it doesn't connect to banks. All pictures show invented data.

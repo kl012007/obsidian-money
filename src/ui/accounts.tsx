@@ -4,7 +4,7 @@ import { CardStatus, Item, readCard, State, Statement } from "../cards";
 import { addDays, addMonths, Day, dayIn, daysBetween, formatDay, formatMonth, monthOf, monthsFrom } from "../dates";
 import { money } from "../money";
 import { AccountKind } from "../schema";
-import { t } from "../strings";
+import { percentText, t } from "../strings";
 import { CardFace, Swatch } from "./cardface";
 import { Figure, Line } from "./charts";
 import { openEntry } from "./entry";
@@ -224,7 +224,7 @@ function CardPage({ account }: { account: Account }) {
 function Meter2({ statement: s }: { statement: Statement }) {
   const part = s.amount > 0 ? s.paid / s.amount : 1;
   return (
-    <span class="kese-meter is-paid" role="img" aria-label={`${Math.round(part * 100)}%`}>
+    <span class="kese-meter is-paid" role="img" aria-label={percentText(part)}>
       <span style={{ width: `${Math.min(100, part * 100)}%` }} />
       {s.minimum > 0 && s.minimum < s.amount && <i style={{ left: `${(s.minimum / s.amount) * 100}%` }} />}
     </span>

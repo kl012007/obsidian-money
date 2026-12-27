@@ -4,7 +4,7 @@ import { Column, COLUMNS, DateOrder, decodeText, exportCsv, guessColumns, guessO
 import { formatDay } from "../dates";
 import { isCurrency, isRate, money } from "../money";
 import { nextDay } from "../recurring";
-import { t } from "../strings";
+import { type Language, t } from "../strings";
 import { openEntry } from "./entry";
 import { categoryForm, CurrencySelect, groupForm } from "./forms";
 import { Button, cls, confirm, Empty, Field, Icon, Money, Section, Select, SheetHead, Switch, Text, useKese } from "./kit";
@@ -264,6 +264,13 @@ function Settings() {
         </Field>
       </Section>
       <Section title={t.settings.here}>
+        <Field label={t.settings.language} hint={t.settings.languageHint}>
+          <Select value={kese.local.language} onChange={(language) => void kese.setLocal({ language: language as Language })}>
+            <option value="">{t.settings.sameLanguage}</option>
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </Select>
+        </Field>
         <Field label={t.settings.numbers} hint={`${money(123456789, book.currency || "TRY", kese.numbers)}`}>
           <Select value={kese.local.numbers} onChange={(numbers) => void kese.setLocal({ numbers })}>
             <option value="">{t.settings.system}</option>

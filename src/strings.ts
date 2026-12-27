@@ -1,11 +1,13 @@
-/** Everything that is shown, in one place, so that it can be translated. */
+import { getLanguage } from "obsidian";
+import { TR } from "./tr";
+
+/** Everything that is shown, in one place. The Turkish is in tr.ts. */
 
 const n = (count: number, one: string, many: string) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
-export const percentText = (share: number): string => `${Math.round(share * 100)}%`;
-
-export const t = {
+const EN = {
   name: "Kese",
+  percent: (p: number) => `${p}%`,
   words: {
     account: "Account", add: "Add", all: "All", back: "Back", cancel: "Cancel", category: "Category", close: "Close", color: "Color", currency: "Currency", date: "Date",
     daysLate: (d: number) => `${n(d, "day", "days")} late`, delete: "Delete", from: "From", gone: "Deleted account", group: "Group", icon: "Icon", inDays: (d: number) => `in ${n(d, "day", "days")}`,
@@ -24,6 +26,8 @@ export const t = {
   money: {
     apart: (list: string) => `Not included: ${list}. Set a rate to add it.`,
     apartShort: (list: string) => `+ ${list}`,
+    /** What stands after thousands, millions and billions on a chart. "B" is a thousand in Turkish. */
+    thousands: ["", "K", "M", "B"],
   },
 
   welcome: {
@@ -98,10 +102,10 @@ export const t = {
     repeat: "Repeat",
     never: "Doesn't repeat",
     every: {
-      day: (s: number) => (s > 1 ? "Days" : "Every day"),
-      week: (s: number) => (s > 1 ? "Weeks" : "Every week"),
-      month: (s: number) => (s > 1 ? "Months" : "Every month"),
-      year: (s: number) => (s > 1 ? "Years" : "Every year"),
+      day: (s: number): string => (s > 1 ? "Days" : "Every day"),
+      week: (s: number): string => (s > 1 ? "Weeks" : "Every week"),
+      month: (s: number): string => (s > 1 ? "Months" : "Every month"),
+      year: (s: number): string => (s > 1 ? "Years" : "Every year"),
     },
     step: "How often",
     eachTime: "Each time",
@@ -368,7 +372,7 @@ export const t = {
       categories: ["Categories", "Names, icons and groups"],
       rates: ["Exchange rates", "To add up different currencies"],
       import: ["Import and export", "CSV files from banks and other apps"],
-      settings: ["Settings", "Currency, instalments, reminders, files"],
+      settings: ["Settings", "Language, currency, instalments, reminders, files"],
     } as Record<string, [string, string]>,
     disclaimer: "Kese is a notebook for your own numbers. It isn't financial advice, and it isn't connected to any bank.",
     noRules: "Nothing repeats yet",
@@ -426,6 +430,9 @@ export const t = {
   settings: {
     shared: "On all linked devices",
     here: "Only on this device",
+    language: "Language",
+    languageHint: "The names of the commands change when Obsidian restarts.",
+    sameLanguage: "Same as Obsidian",
     currency: "Main currency",
     currencyHint: "For totals and budgets.",
     changeCurrency: (c: string) => `Change to ${c}?`,
@@ -442,6 +449,7 @@ export const t = {
     move: "Move",
     moved: "Moved",
     moveFailed: (why: string) => `Couldn't move the folder: ${why}`,
+    folderExists: (path: string) => `“${path}” already exists`,
     files: (records: number, device: string) => `${n(records, "record", "records")} in plain text files. This device writes to the ones named ${device}. Don't delete them: together they are your data.`,
     tab: "Kese has its own screen for everything, settings included.",
     open: "Open Kese",
@@ -476,3 +484,18 @@ export const t = {
     children: "Children", education: "Education", pets: "Pets", fees: "Bank fees and interest", taxes: "Taxes", other: "Other", salary: "Salary", freelance: "Freelance", interest: "Interest", gifted: "Gift", otherincome: "Other income",
   },
 };
+
+export type Strings = typeof EN;
+/** Empty for the one that Obsidian is in. */
+export type Language = "" | "en" | "tr";
+
+/** What is said, in the language that was chosen last. Read it when showing something, and don't keep a part of it. */
+export let t: Strings = EN;
+export let language: "en" | "tr" = "en";
+
+export function speak(chosen: unknown): void {
+  language = chosen === "en" || chosen === "tr" ? chosen : /^tr\b/.test(getLanguage()) ? "tr" : "en";
+  t = language === "tr" ? TR : EN;
+}
+
+export const percentText = (share: number): string => t.percent(Math.round(share * 100));

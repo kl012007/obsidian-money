@@ -1,3 +1,5 @@
+import { t } from "./strings";
+
 /** Amounts are whole numbers of the smallest unit (kuruş, cents), never fractions. */
 export type Minor = number;
 
@@ -125,12 +127,12 @@ export function money(value: Minor, currency: string, locale: string, options?: 
   return p.symbolFirst ? `${p.sign}${p.symbol}${wide}${p.whole}${p.fraction}` : `${p.sign}${p.whole}${p.fraction}\u00a0${p.symbol}`;
 }
 
-/** Short, for charts: ₺12.5K. The letters are English like all other words, because "100 B" is a hundred thousand in Turkish. */
+/** Short, for charts: ₺12.5K. The letters are in the language of all other words, because "100 B" is a hundred thousand in Turkish. */
 export function moneyShort(value: Minor, currency: string, locale: string): string {
   const x = Math.abs(value) / 10 ** decimals(currency);
   const step = x < 9_999.5 ? 0 : x < 999_500 ? 1 : x < 999_500_000 ? 2 : 3;
   const scaled = x / 1000 ** step;
-  const text = new Intl.NumberFormat(locale, { maximumFractionDigits: step && scaled < 99.95 ? 1 : 0 }).format(scaled) + ["", "K", "M", "B"][step];
+  const text = new Intl.NumberFormat(locale, { maximumFractionDigits: step && scaled < 99.95 ? 1 : 0 }).format(scaled) + t.money.thousands[step];
   const p = moneyParts(0, currency, locale);
   const wide = /^\p{L}{2,}$/u.test(p.symbol) ? "\u00a0" : "";
   return (value < 0 && scaled >= 0.5 ? "−" : "") + (p.symbolFirst ? p.symbol + wide + text : `${text}\u00a0${p.symbol}`);

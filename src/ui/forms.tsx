@@ -6,7 +6,7 @@ import { CURRENCIES, decimalSign, isCurrency, money, parseAmount, plainAmount } 
 import type { Json } from "../records";
 import { AccountKind, KINDS } from "../schema";
 import { newKey } from "../store";
-import { t } from "../strings";
+import { language, t } from "../strings";
 import { Button, cls, confirm, Field, Icon, Segments, Select, SheetHead, Switch, Text, useKese } from "./kit";
 
 export function CurrencySelect({ value, onChange, first = [], disabled }: { value: string; onChange: (c: string) => void; first?: string[]; disabled?: boolean }) {
@@ -14,7 +14,7 @@ export function CurrencySelect({ value, onChange, first = [], disabled }: { valu
   const list = [...new Set([value, ...first, ...CURRENCIES])].filter(isCurrency);
   const names = (() => {
     try {
-      return new Intl.DisplayNames("en", { type: "currency" });
+      return new Intl.DisplayNames(language, { type: "currency" });
     } catch {
       return null;
     }
