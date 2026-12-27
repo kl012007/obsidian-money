@@ -22,10 +22,10 @@ export function More({ id }: { id?: string }) {
       <div class="kese-page is-reading">
         <header class="kese-page-head"><h1>{t.pages.more}</h1></header>
         <nav class="kese-menu">
-          <button onClick={() => kese.go({ page: "budget" })}><Icon name="target" /><span>{t.pages.budget}<small>{t.more.budgetText}</small></span><Icon name="chevron-right" /></button>
-          <button onClick={() => kese.go({ page: "devices" })}><Icon name="radio-tower" /><span>{t.pages.devices}<small>{state?.text ?? t.more.devicesText}</small></span><Icon name="chevron-right" /></button>
+          <button type="button" onClick={() => kese.go({ page: "budget" })}><Icon name="target" /><span>{t.pages.budget}<small>{t.more.budgetText}</small></span><Icon name="chevron-right" /></button>
+          <button type="button" onClick={() => kese.go({ page: "devices" })}><Icon name="radio-tower" /><span>{t.pages.devices}<small>{state?.text ?? t.more.devicesText}</small></span><Icon name="chevron-right" /></button>
           {PARTS.map((p) => (
-            <button key={p} onClick={() => kese.go({ page: "more", id: p })}><Icon name={PART_ICON[p]} /><span>{t.more.parts[p][0]}<small>{t.more.parts[p][1]}</small></span><Icon name="chevron-right" /></button>
+            <button type="button" key={p} onClick={() => kese.go({ page: "more", id: p })}><Icon name={PART_ICON[p]} /><span>{t.more.parts[p][0]}<small>{t.more.parts[p][1]}</small></span><Icon name="chevron-right" /></button>
           ))}
         </nav>
         <p class="kese-hint">{t.more.disclaimer}</p>
@@ -51,7 +51,7 @@ function Recurring() {
   const row = ({ rule, next }: (typeof all)[number]) => {
     const category = book.categories.get(rule.category);
     return (
-      <button key={rule.id} class="kese-row" onClick={() => openEntry(kese, {}, undefined, rule)}>
+      <button type="button" key={rule.id} class="kese-row" onClick={() => openEntry(kese, {}, undefined, rule)}>
         <span class="kese-bubble" data-color={rule.sum.type === "income" ? "in" : book.groupOf(rule.category).color}><Icon name={category?.icon || "repeat"} /></span>
         <span class="kese-row-text">
           <span class="kese-row-title">{rule.payee || category?.name || t.types[rule.sum.type]}</span>
@@ -77,7 +77,7 @@ function Categories() {
   const all = [...book.categories.values()];
   const chips = (list: typeof all, kind: "income" | "expense") => (
     <div class="kese-pick is-small">
-      {list.map((c) => <button key={c.id} class={cls("kese-cat", c.archived && "is-archived")} data-color={kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => categoryForm(kese, c, kind)}><Icon name={c.icon} /><span>{c.name}</span></button>)}
+      {list.map((c) => <button type="button" key={c.id} class={cls("kese-cat", c.archived && "is-archived")} data-color={kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => categoryForm(kese, c, kind)}><Icon name={c.icon} /><span>{c.name}</span></button>)}
     </div>
   );
   return (
@@ -124,6 +124,7 @@ function RateRow({ from }: { from: string }) {
   const plain = text.trim().replace(",", ".");
   return (
     <form class="kese-rate" onSubmit={(e) => { e.preventDefault(); if (isRate(plain)) kese.change([{ id, set: { rate: plain, day: kese.today, del: false } }], t.entry.saved); }}>
+      <button type="submit" hidden />
       <span>1 {from} =</span>
       <Text value={text} inputMode="decimal" placeholder="0.00" aria-label={t.more.rateOf(from)} onChange={setText} />
       <span>{book.currency}</span>

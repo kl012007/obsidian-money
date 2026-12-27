@@ -23,7 +23,7 @@ export function Figure({ title, legend, head, rows, children, class: extra }: { 
             ))}
           </span>
         )}
-        <button class="kese-figure-switch" aria-pressed={table} aria-label={t.charts.table} onClick={() => setTable(!table)}>
+        <button type="button" class="kese-figure-switch" aria-pressed={table} aria-label={t.charts.table} onClick={() => setTable(!table)}>
           <Icon name={table ? "chart-no-axes-column" : "table-2"} />
         </button>
       </figcaption>
@@ -290,12 +290,12 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
     const river = narrow ? (picture as River) : null;
     if (!node) {
       return river ? (
-        <button key="total" class="kese-flow-label is-total" style={px({ left: river.trunk + 14, top: river.middle + 2, width: width - river.trunk - 14 })} {...target(null)}>
+        <button type="button" key="total" class="kese-flow-label is-total" style={px({ left: river.trunk + 14, top: river.middle + 2, width: width - river.trunk - 14 })} {...target(null)}>
           <strong>{show(flow.total)}</strong>
           <span>{total}</span>
         </button>
       ) : (
-        <button key="total" class="kese-flow-label is-total" style={px({ left: box.x + 3, top: box.y - 6, transform: "translate(-50%, -100%)" })} {...target(null)}>
+        <button type="button" key="total" class="kese-flow-label is-total" style={px({ left: box.x + 3, top: box.y - 6, transform: "translate(-50%, -100%)" })} {...target(null)}>
           <strong>{show(flow.total)}</strong>
           <span>{total}</span>
         </button>
@@ -322,7 +322,7 @@ export function FlowChart({ flow, currency, onPick }: { flow: Flow; currency: st
         box.h > 30 ? { left: box.x + box.w + 10, top: middle, transform: "translateY(-50%)", maxWidth: 210 } : { left: box.x, top: box.y - 1, transform: "translateY(-100%)", maxWidth: 210 };
     }
     return (
-      <button key={node.id} class={cls("kese-flow-label", `is-${node.kind}`, over && "is-over", !lit(node) && "is-dim", !river && (node.kind === "source" || node.kind === "short") && "is-right")} style={px(style)} {...target(node)}>
+      <button type="button" key={node.id} class={cls("kese-flow-label", `is-${node.kind}`, over && "is-over", !lit(node) && "is-dim", !river && (node.kind === "source" || node.kind === "short") && "is-right")} style={px(style)} {...target(node)}>
         <span class="kese-flow-name">
           {(over || node.kind === "short") && <Icon name="triangle-alert" />}
           {nodeName(kese, node, flow.mode)}

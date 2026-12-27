@@ -25,7 +25,7 @@ export function Accounts() {
     const main = a.currency !== book.currency ? book.inMain(balance, a.currency) : null;
     const debits = list.filter((d) => d.kind === "debit" && book.purse(d.id) === a.id);
     return (
-      <button key={a.id} class="kese-account" onClick={() => kese.go({ page: "accounts", id: a.id })}>
+      <button type="button" key={a.id} class="kese-account" onClick={() => kese.go({ page: "accounts", id: a.id })}>
         <span class={cls("kese-account-icon", `is-${a.kind}`)} data-card={a.color}><Icon name={ICONS[a.kind]} /></span>
         <span class="kese-row-text">
           <span class="kese-row-title">{a.name}</span>
@@ -248,7 +248,7 @@ function Period({ statement: s, account, title, open, onToggle, running }: { sta
   const day = (d: Day) => formatDay(d, kese.dates, { day: "numeric", month: "short" });
   return (
     <div class={cls("kese-period", open && "is-open")}>
-      <button aria-expanded={open} onClick={onToggle}>
+      <button type="button" aria-expanded={open} onClick={onToggle}>
         <span class="kese-row-text"><span class="kese-row-title">{title}</span><small>{day(s.from)} – {day(s.to)} · {t.cards.dueShort(day(s.due))}</small></span>
         {running ? <span class="kese-badge is-running">{t.cards.open}</span> : <StateBadge state={s.state} />}
         <Money value={running ? s.spent : s.amount} currency={account.currency} />

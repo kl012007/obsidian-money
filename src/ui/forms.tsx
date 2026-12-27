@@ -22,6 +22,7 @@ export function CurrencySelect({ value, onChange, first = [], disabled }: { valu
   if (free) return <Text value={value} maxLength={3} placeholder="ABC" onChange={(v) => onChange(v.toUpperCase())} />;
   return (
     <Select value={value} disabled={disabled} onChange={(v) => (v === "?" ? (setFree(true), onChange("")) : onChange(v))}>
+      {!value && <option value="">{t.forms.choose}</option>}
       {list.map((c) => <option key={c} value={c}>{c} – {names?.of(c) ?? c}</option>)}
       <option value="?">{t.forms.otherCurrency}</option>
     </Select>
@@ -88,6 +89,7 @@ function AccountForm({ account, startKind, close }: { account?: Account; startKi
 
   return (
     <form class="kese-form" onSubmit={(e) => (e.preventDefault(), save())}>
+      <button type="submit" hidden />
       <SheetHead title={account ? t.forms.editAccount : t.forms.newAccount} close={close} />
       <Segments<AccountKind> label={t.forms.kind} value={kind} onChange={(k) => !account && setKind(k)} options={(account ? [account.kind] : KINDS).map((k) => [k, t.kinds[k]])} />
       <Field label={t.words.name}><Text value={name} maxLength={60} placeholder={t.forms.namePlaceholder[kind]} data-autofocus={!account} onChange={setName} /></Field>
@@ -171,6 +173,7 @@ function Correction({ account, close }: { account: Account; close: () => void })
   };
   return (
     <form class="kese-form" onSubmit={(e) => (e.preventDefault(), save())}>
+      <button type="submit" hidden />
       <SheetHead title={t.forms.correct} close={close} />
       <p class="kese-say">{t.forms.correctText(money(card ? -now : now, account.currency, kese.numbers), card)}</p>
       <Field label={card ? t.forms.realDebt : t.forms.realBalance} hint={difference ? t.forms.difference(money(difference, account.currency, kese.numbers, { plus: true })) : undefined}>
@@ -202,6 +205,7 @@ function CategoryForm({ category, startKind, close, done }: { category?: Categor
   };
   return (
     <form class="kese-form" onSubmit={(e) => (e.preventDefault(), save())}>
+      <button type="submit" hidden />
       <SheetHead title={category ? t.forms.editCategory : kind === "income" ? t.forms.newIncome : t.forms.newCategory} close={close} />
       <Field label={t.words.name}><Text value={name} maxLength={60} data-autofocus onChange={setName} /></Field>
       {kind === "expense" && (
@@ -248,6 +252,7 @@ function GroupForm({ group, close, done }: { group?: Group; close: () => void; d
   };
   return (
     <form class="kese-form" onSubmit={(e) => (e.preventDefault(), save())}>
+      <button type="submit" hidden />
       <SheetHead title={group ? t.forms.editGroup : t.forms.newGroup} close={close} />
       <Field label={t.words.name}><Text value={name} maxLength={60} data-autofocus onChange={setName} /></Field>
       <Colors value={color} onChange={setColor} label={t.words.color} />

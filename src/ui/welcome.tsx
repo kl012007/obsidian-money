@@ -40,6 +40,7 @@ export function Welcome() {
   const zero = `0${decimalSign(kese.numbers)}00`;
   return (
     <form class="kese-welcome" onSubmit={(e) => (e.preventDefault(), start())}>
+      <button type="submit" hidden />
       <Logo />
       <h1>{t.welcome.title}</h1>
       <p>{t.welcome.text}</p>

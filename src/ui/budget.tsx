@@ -14,7 +14,7 @@ export function MonthPicker({ month, onChange, max }: { month: Month; onChange: 
   return (
     <div class="kese-months">
       <Button icon="chevron-left" label={t.words.previousMonth} onClick={() => onChange(addMonths(month, -1))} />
-      <button class="kese-months-name" onClick={() => onChange(now)} title={month === now ? undefined : t.words.thisMonth}>
+      <button type="button" class="kese-months-name" onClick={() => onChange(now)} title={month === now ? undefined : t.words.thisMonth}>
         {formatMonth(month, kese.dates, month.slice(0, 4) === now.slice(0, 4) ? { month: "long" } : { month: "short", year: "numeric" })}
       </button>
       <Button icon="chevron-right" label={t.words.nextMonth} disabled={!!max && month >= max} onClick={() => onChange(addMonths(month, 1))} />
@@ -32,12 +32,12 @@ export function BudgetRow({ line, month, edit }: { line: BudgetLine; month: Mont
   const now = monthOf(kese.today);
   const mark = month === now ? Number(kese.today.slice(8)) / Number(dayIn(month, 31).slice(8)) : undefined;
   const over = !income && line.left < 0;
-  const tone = income ? "ok" : over ? "bad" : part > 0.85 ? "warn" : undefined;
+  const tone = income ? "ok" : over ? "bad" : mark !== undefined && part < 0.98 && part > mark + 0.1 ? "warn" : undefined; // spent faster than the days go by
   const show = (v: number) => money(v, book.currency, kese.numbers, { round: true });
   const open = () => kese.go({ page: "activity", filter: { categories: [line.category], from: `${month}-01`, to: dayIn(month, 31), title: category.name } });
   return (
     <div class={cls("kese-budget", over && "is-over")}>
-      <button class="kese-budget-main" onClick={open}>
+      <button type="button" class="kese-budget-main" onClick={open}>
         <span class="kese-bubble" data-color={income ? "in" : book.groupOf(line.category).color}><Icon name={category.icon} /></span>
         <span class="kese-budget-text">
           <span class="kese-budget-top">
@@ -72,7 +72,7 @@ export function BudgetPage() {
   const rest = (c: Category) => {
     const spent = sums[c.kind === "income" ? "in" : "out"].get(c.id) ?? 0;
     return (
-      <button key={c.id} class="kese-unset" onClick={() => budgetForm(kese, c, month)}>
+      <button type="button" key={c.id} class="kese-unset" onClick={() => budgetForm(kese, c, month)}>
         <span class="kese-bubble" data-color={c.kind === "income" ? "in" : book.groupOf(c.id).color}><Icon name={c.icon} /></span>
         <span>{c.name}</span>
         {spent !== 0 && <Money value={spent} currency={book.currency} round />}
@@ -92,7 +92,7 @@ export function BudgetPage() {
   };
   const left = total.amount - total.spent;
   return (
-    <div class="kese-page">
+    <div class="kese-page is-list">
       <header class="kese-page-head">
         <h1>{t.pages.budget}</h1>
         <div class="kese-page-tools"><MonthPicker month={month} onChange={setMonth} /></div>
@@ -141,6 +141,7 @@ function BudgetForm({ category, month, close }: { category: Category; month: Mon
   };
   return (
     <form class="kese-form" onSubmit={(e) => (e.preventDefault(), value !== null && save(value))}>
+      <button type="submit" hidden />
       <SheetHead title={category.name} close={close} />
       <Field label={category.kind === "income" ? t.budget.expectedPerMonth : t.budget.perMonth} hint={t.budget.from(formatMonth(month, kese.dates))}>
         <span class="kese-with-unit"><Text value={text} inputMode="decimal" data-autofocus placeholder="0" onChange={setText} /><span>{book.currency}</span></span>

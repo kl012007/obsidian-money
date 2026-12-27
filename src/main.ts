@@ -234,11 +234,15 @@ export default class KesePlugin extends Plugin implements Kese {
     if (message) this.notify(message, undo);
   }
 
+  private undoable: Notice | null = null;
   notify(message: string, undo?: () => void): void {
     const content = document.createDocumentFragment();
     content.append(message);
     const notice = new Notice(content, undo ? 7000 : 4000);
     if (!undo) return;
+    // Only the last thing can be taken back, so that nothing is pulled out from under something newer.
+    this.undoable?.hide();
+    this.undoable = notice;
     notice.messageEl.addClass("kese-toast");
     notice.messageEl.createEl("button", { text: t.notices.undo }).addEventListener("click", () => {
       undo();

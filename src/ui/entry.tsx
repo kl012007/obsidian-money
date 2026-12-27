@@ -223,19 +223,19 @@ function Entry({ close, preset, tx, rule }: { close: () => void; preset: Preset;
       {kind !== "transfer" && !adjust && (
         <div class="kese-pick" role="radiogroup" aria-label={t.words.category}>
           {shown.map((c) => (
-            <button key={c.id} role="radio" aria-checked={c.id === category} class={cls("kese-cat", c.id === category && "is-on")} data-color={kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => setCategory(c.id === category ? "" : c.id)}>
+            <button type="button" key={c.id} role="radio" aria-checked={c.id === category} class={cls("kese-cat", c.id === category && "is-on")} data-color={kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => setCategory(c.id === category ? "" : c.id)}>
               <Icon name={c.icon} />
               <span>{c.name}</span>
             </button>
           ))}
           {!all && list.length > shown.length && (
-            <button class="kese-cat is-more" onClick={() => setAll(true)}>
+            <button type="button" class="kese-cat is-more" onClick={() => setAll(true)}>
               <Icon name="ellipsis" />
               <span>{t.entry.allCategories(list.length)}</span>
             </button>
           )}
           {(all || list.length < 8) && (
-            <button class="kese-cat is-more" onClick={() => categoryForm(kese, undefined, kind === "income" ? "income" : "expense", setCategory)}>
+            <button type="button" class="kese-cat is-more" onClick={() => categoryForm(kese, undefined, kind === "income" ? "income" : "expense", setCategory)}>
               <Icon name="plus" />
               <span>{t.entry.newCategory}</span>
             </button>
@@ -260,13 +260,13 @@ function Entry({ close, preset, tx, rule }: { close: () => void; preset: Preset;
           </span>
         )}
         {kind === "expense" && !adjust && (
-          <button class={cls("kese-pill", refund && "is-on")} aria-pressed={refund} onClick={() => { setRefund(!refund); setParts(1); }}>
+          <button type="button" class={cls("kese-pill", refund && "is-on")} aria-pressed={refund} onClick={() => { setRefund(!refund); setParts(1); }}>
             <Icon name="undo-2" />
             {t.entry.refund}
           </button>
         )}
         {!more && (
-          <button class="kese-pill" onClick={() => setMore(true)}>
+          <button type="button" class="kese-pill" onClick={() => setMore(true)}>
             <Icon name="pencil-line" />
             {t.entry.details}
           </button>
@@ -281,7 +281,7 @@ function Entry({ close, preset, tx, rule }: { close: () => void; preset: Preset;
           {known.length > 0 && (
             <div class="kese-known">
               {known.map((x) => (
-                <button key={x.payee} class="kese-pill" onMouseDown={(e) => e.preventDefault()} onClick={() => { setPayee(x.payee); if (!category && book.categories.get(x.category)?.kind === (kind === "income" ? "income" : "expense")) setCategory(x.category); }}>
+                <button type="button" key={x.payee} class="kese-pill" onMouseDown={(e) => e.preventDefault()} onClick={() => { setPayee(x.payee); if (!category && book.categories.get(x.category)?.kind === (kind === "income" ? "income" : "expense")) setCategory(x.category); }}>
                   {x.payee}
                 </button>
               ))}
@@ -322,7 +322,7 @@ function Entry({ close, preset, tx, rule }: { close: () => void; preset: Preset;
       {kese.isPhone && !typing ? (
         <div class="kese-keys">
           {["1", "2", "3", "back", "4", "5", "6", "+", "7", "8", "9", "save", sign, "0", "-"].map((k) => (
-            <button
+            <button type="button"
               key={k}
               class={cls(k === "save" && "is-save", ["back", "+", "-"].includes(k) && "is-soft")}
               disabled={k === "save" && problem !== null}
@@ -351,7 +351,7 @@ function Accounts({ label, list, value, onChange, disabled }: { label: string; l
       <span class="kese-field-name">{label}</span>
       <div role="radiogroup" aria-label={label}>
         {list.map((a) => (
-          <button key={a.id} role="radio" aria-checked={a.id === value} disabled={disabled} class={cls(a.id === value && "is-on")} onClick={() => onChange(a.id)}
+          <button type="button" key={a.id} role="radio" aria-checked={a.id === value} disabled={disabled} class={cls(a.id === value && "is-on")} onClick={() => onChange(a.id)}
             ref={(el) => { if (el && a.id === value && !el.dataset.seen) { el.dataset.seen = "1"; el.scrollIntoView?.({ block: "nearest", inline: "nearest" }); } }}>
             <Swatch account={a} />
             {a.name}

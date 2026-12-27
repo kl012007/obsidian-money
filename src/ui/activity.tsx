@@ -51,7 +51,7 @@ export function Activity({ filter, onFilter }: { filter: Filter; onFilter: (f: F
   const narrowed = active > 0 || !!filter.text;
 
   return (
-    <div class="kese-page">
+    <div class="kese-page is-list">
       <header class="kese-page-head">
         <h1>{filter.title ?? t.pages.activity}</h1>
         <div class="kese-page-tools">
@@ -68,7 +68,7 @@ export function Activity({ filter, onFilter }: { filter: Filter; onFilter: (f: F
           {spent !== 0 && <span>{t.words.spending} <Money value={spent} currency={book.currency} /></span>}
           {income !== 0 && <span>{t.words.income} <Money value={income} currency={book.currency} /></span>}
           <Apart apart={new Map([...a1, ...a2])} short />
-          <button class="kese-link" onClick={() => onFilter({})}>{t.activity.clear}</button>
+          <button type="button" class="kese-link" onClick={() => onFilter({})}>{t.activity.clear}</button>
         </div>
       )}
       {!list.length ? (
@@ -105,7 +105,7 @@ function FilterForm({ filter, onFilter, close }: { filter: Filter; onFilter: (f:
       <SheetHead title={t.activity.filter} close={close} />
       <Segments label={t.entry.kind} value={f.type ?? ""} onChange={(type) => set({ type: type || undefined })} options={[["", t.words.all], ["expense", t.words.spending], ["income", t.words.income], ["transfer", t.types.transfer]]} />
       <div class="kese-pills">
-        {ranges.map(([name, from, to]) => <button key={name} class={cls("kese-pill", (f.from ?? "") === from && (f.to ?? "") === to && "is-on")} onClick={() => set({ from: from || undefined, to: to || undefined })}>{name}</button>)}
+        {ranges.map(([name, from, to]) => <button type="button" key={name} class={cls("kese-pill", (f.from ?? "") === from && (f.to ?? "") === to && "is-on")} onClick={() => set({ from: from || undefined, to: to || undefined })}>{name}</button>)}
       </div>
       <div class="kese-two">
         <Field label={t.words.from}><Text type="date" value={f.from ?? ""} onChange={(v) => set({ from: v || undefined })} /></Field>
@@ -123,7 +123,7 @@ function FilterForm({ filter, onFilter, close }: { filter: Filter; onFilter: (f:
           {[...book.categories.values()].map((c) => {
             const on = !!f.categories?.includes(c.id);
             return (
-              <button key={c.id} aria-pressed={on} class={cls("kese-cat", on && "is-on")} data-color={c.kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => { const next = on ? f.categories!.filter((x) => x !== c.id) : [...(f.categories ?? []), c.id]; set({ categories: next.length ? next : undefined }); }}>
+              <button type="button" key={c.id} aria-pressed={on} class={cls("kese-cat", on && "is-on")} data-color={c.kind === "income" ? "in" : book.groupOf(c.id).color} onClick={() => { const next = on ? f.categories!.filter((x) => x !== c.id) : [...(f.categories ?? []), c.id]; set({ categories: next.length ? next : undefined }); }}>
                 <Icon name={c.icon} />
                 <span>{c.name}</span>
               </button>

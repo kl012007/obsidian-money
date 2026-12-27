@@ -50,7 +50,7 @@ export function Apart({ apart, short }: { apart: Totals["apart"]; short?: boolea
   if (!apart.size) return null;
   const list = [...apart].map(([c, v]) => money(v, c, kese.numbers)).join(", ");
   return (
-    <button class="kese-apart" onClick={() => kese.go({ page: "more", id: "rates" })}>
+    <button type="button" class="kese-apart" onClick={() => kese.go({ page: "more", id: "rates" })}>
       <Icon name="coins" />
       <span>{short ? t.money.apartShort(list) : t.money.apart(list)}</span>
     </button>
@@ -60,7 +60,7 @@ export function Apart({ apart, short }: { apart: Totals["apart"]; short?: boolea
 type ButtonProps = { onClick: () => void; children?: ComponentChildren; icon?: string; kind?: "main" | "plain" | "danger" | "ghost"; disabled?: boolean; label?: string; class?: string };
 export function Button({ onClick, children, icon, kind = "plain", disabled, label, class: extra }: ButtonProps) {
   return (
-    <button class={cls("kese-button", `is-${kind}`, !children && "is-icon", extra)} onClick={onClick} disabled={disabled} aria-label={label}>
+    <button type="button" class={cls("kese-button", `is-${kind}`, !children && "is-icon", extra)} onClick={onClick} disabled={disabled} aria-label={label}>
       {icon && <Icon name={icon} />}
       {children && <span>{children}</span>}
     </button>
@@ -73,7 +73,7 @@ export function Segments<T extends string>({ value, options, onChange, label }: 
     <div class="kese-segments" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--at": Math.max(0, at) }}>
       <span class="kese-segments-mark" hidden={at < 0} />
       {options.map(([v, text]) => (
-        <button key={v} role="radio" aria-checked={v === value} class={cls(v === value && "is-on")} onClick={() => onChange(v)}>
+        <button type="button" key={v} role="radio" aria-checked={v === value} class={cls(v === value && "is-on")} onClick={() => onChange(v)}>
           {text}
         </button>
       ))}
@@ -110,7 +110,7 @@ export function Select({ value, onChange, children, disabled, "aria-label": labe
 
 export function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (on: boolean) => void; label: string; hint?: string }) {
   return (
-    <button class="kese-switch" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+    <button type="button" class="kese-switch" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
       <span class="kese-switch-text">
         <span>{label}</span>
         {hint && <small>{hint}</small>}
@@ -174,7 +174,7 @@ export function SheetHead({ title, close, children }: { title: string; close: ()
     <header class="kese-sheet-head">
       <h2>{title}</h2>
       {children}
-      <button class="kese-close" aria-label={t.words.close} onClick={close}>
+      <button type="button" class="kese-close" aria-label={t.words.close} onClick={close}>
         <Icon name="x" />
       </button>
     </header>

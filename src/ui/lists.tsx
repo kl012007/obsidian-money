@@ -30,7 +30,7 @@ export function TxRow({ tx, account, part }: { tx: Tx; account?: string; part?: 
   ].filter(Boolean);
   const tone = sum.type === "transfer" && !account ? "is-flat" : value > 0 ? "is-in" : "";
   return (
-    <button class="kese-row" onClick={() => openEntry(kese, {}, tx)}>
+    <button type="button" class="kese-row" onClick={() => openEntry(kese, {}, tx)}>
       <span class="kese-bubble" data-color={sum.type === "income" ? "in" : sum.type === "transfer" || sum.type === "adjust" ? -1 : book.groupOf(tx.category).color}>
         <Icon name={sum.type === "transfer" || sum.type === "adjust" ? ICON[sum.type] : category?.icon || ICON[sum.type]} />
       </span>

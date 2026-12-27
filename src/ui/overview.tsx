@@ -74,13 +74,13 @@ export function Overview() {
       </section>
 
       <div class="kese-column">
-      <Section class="is-month" title={formatMonth(month, kese.dates, { month: "long" })} action={<button class="kese-link" onClick={() => kese.go({ page: "flow" })}>{t.overview.toFlow}<Icon name="arrow-right" /></button>}>
+      <Section class="is-month" title={formatMonth(month, kese.dates, { month: "long" })} action={<button type="button" class="kese-link" onClick={() => kese.go({ page: "flow" })}>{t.overview.toFlow}<Icon name="arrow-right" /></button>}>
         <div class="kese-inout">
-          <button onClick={() => kese.go({ page: "activity", filter: { type: "income", from: `${month}-01`, to: dayIn(month, 31) } })}>
+          <button type="button" onClick={() => kese.go({ page: "activity", filter: { type: "income", from: `${month}-01`, to: dayIn(month, 31) } })}>
             <span><i class="is-in" />{t.words.income}</span>
             <Money value={sums.income} currency={book.currency} round />
           </button>
-          <button onClick={() => kese.go({ page: "activity", filter: { type: "expense", from: `${month}-01`, to: dayIn(month, 31) } })}>
+          <button type="button" onClick={() => kese.go({ page: "activity", filter: { type: "expense", from: `${month}-01`, to: dayIn(month, 31) } })}>
             <span><i class="is-out" />{t.words.spending}</span>
             <Money value={sums.spending} currency={book.currency} round />
           </button>
@@ -98,14 +98,14 @@ export function Overview() {
           <MonthColumns data={months} currency={book.currency} now={month} onPick={(m) => kese.go({ page: "activity", filter: { from: `${m}-01`, to: dayIn(m, 31), title: formatMonth(m, kese.dates) } })} />
         </Figure>}
       </Section>
-      <Section class="is-recent" title={t.overview.recent} action={<button class="kese-link" onClick={() => kese.go({ page: "activity" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
+      <Section class="is-recent" title={t.overview.recent} action={<button type="button" class="kese-link" onClick={() => kese.go({ page: "activity" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
         {book.txs.filter((x) => x.date <= today).slice(0, 7).map((tx) => <TxRow key={tx.id} tx={tx} />)}
         {!book.txs.length && <Empty icon="receipt" title={t.activity.empty} text={t.activity.emptyText}><Button kind="main" icon="plus" onClick={() => openEntry(kese)}>{t.entry.title}</Button></Empty>}
       </Section>
       </div>
       <div class="kese-column">
       {cards.length > 0 && (
-        <Section class="is-cards" title={t.overview.cards} action={<button class="kese-link" onClick={() => kese.go({ page: "accounts" })}>{t.overview.allAccounts}<Icon name="arrow-right" /></button>}>
+        <Section class="is-cards" title={t.overview.cards} action={<button type="button" class="kese-link" onClick={() => kese.go({ page: "accounts" })}>{t.overview.allAccounts}<Icon name="arrow-right" /></button>}>
           <div class="kese-cards">{cards.map((c) => <CardFace key={c.account.id} card={c} small onClick={() => kese.go({ page: "accounts", id: c.account.id })} />)}</div>
           <ul class="kese-due">
             {due.slice(0, 4).map((u) => {
@@ -113,7 +113,7 @@ export function Overview() {
               const tone = u.what === "due" ? (days < 0 ? "is-bad" : days <= book.remind ? "is-warn" : "") : "is-quiet";
               return (
                 <li key={u.card.account.id + u.what}>
-                  <button class={tone} onClick={() => kese.go({ page: "accounts", id: u.card.account.id })}>
+                  <button type="button" class={tone} onClick={() => kese.go({ page: "accounts", id: u.card.account.id })}>
                     <span class="kese-due-day">
                       <b>{Number(u.day.slice(8))}</b>
                       {formatDay(u.day, kese.dates, { month: "short" })}
@@ -131,11 +131,11 @@ export function Overview() {
         </Section>
       )}
 
-      <Section class="is-budgets" title={t.pages.budget} action={<button class="kese-link" onClick={() => kese.go({ page: "budget" })}>{worst.length ? t.words.all : t.budget.set}<Icon name="arrow-right" /></button>}>
+      <Section class="is-budgets" title={t.pages.budget} action={<button type="button" class="kese-link" onClick={() => kese.go({ page: "budget" })}>{worst.length ? t.words.all : t.budget.set}<Icon name="arrow-right" /></button>}>
         {worst.length ? worst.map((l) => <BudgetRow key={l.category} line={l} month={month} />) : <p class="kese-say">{t.budget.none}</p>}
       </Section>
       {coming.length > 0 && (
-        <Section class="is-coming" title={t.overview.coming} action={<button class="kese-link" onClick={() => kese.go({ page: "more", id: "recurring" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
+        <Section class="is-coming" title={t.overview.coming} action={<button type="button" class="kese-link" onClick={() => kese.go({ page: "more", id: "recurring" })}>{t.words.all}<Icon name="arrow-right" /></button>}>
           <ul class="kese-coming">
             {coming.map(({ rule, day }) => (
               <li key={rule.id + day}>

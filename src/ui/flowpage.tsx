@@ -45,7 +45,7 @@ export function FlowPage() {
       <header class="kese-page-head">
         <h1>{t.pages.flow}</h1>
         <div class="kese-page-tools">
-          {span === "own" ? <button class="kese-months-name" onClick={() => chooseSpan("own")}>{title()}</button> : <MonthPicker month={month} onChange={setMonth} />}
+          {span === "own" ? <button type="button" class="kese-months-name" onClick={() => chooseSpan("own")}>{title()}</button> : <MonthPicker month={month} onChange={setMonth} />}
           <Select aria-label={t.flow.period} value={span} onChange={chooseSpan}>
             {(["1", "3", "12", "year", "own"] as Span[]).map((s) => <option key={s} value={s}>{t.flow.spans[s]}</option>)}
           </Select>

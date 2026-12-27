@@ -43,7 +43,7 @@ export function Main({ kese, route, go }: { kese: Kese; route: Route; go: (r: Ro
     }
   };
   const nav = (p: Page) => (
-    <button key={p} class={cls(tab(p) && "is-on")} aria-current={tab(p) ? "page" : undefined} aria-label={t.pages[p]} onClick={() => go({ page: p })}>
+    <button type="button" key={p} class={cls(tab(p) && "is-on")} aria-current={tab(p) ? "page" : undefined} aria-label={t.pages[p]} onClick={() => go({ page: p })}>
       <span class="kese-nav-icon">
         <Icon name={ICON[p]} />
         {((p === "devices" && !narrow) || (p === "more" && narrow)) && state && state.tone !== "off" && <i class={`is-${state.tone}`} />}
@@ -57,9 +57,9 @@ export function Main({ kese, route, go }: { kese: Kese; route: Route; go: (r: Ro
         {book.currency && !narrow && (
           <nav class="kese-rail">
             <span class="kese-logo"><Logo />Kese</span>
-            <button class="kese-add" onClick={() => openEntry(kese)}><Icon name="plus" /><span>{t.entry.title}</span></button>
+            <button type="button" class="kese-add" onClick={() => openEntry(kese)}><Icon name="plus" /><span>{t.entry.title}</span></button>
             {RAIL.map(nav)}
-            {state && <button class={cls("kese-sync", `is-${state.tone}`)} onClick={() => go({ page: "devices" })}><i />{state.text}</button>}
+            {state && <button type="button" class={cls("kese-sync", `is-${state.tone}`)} onClick={() => go({ page: "devices" })}><i />{state.text}</button>}
           </nav>
         )}
         <main class="kese-scroll" ref={scroller}>
@@ -69,7 +69,7 @@ export function Main({ kese, route, go }: { kese: Kese; route: Route; go: (r: Ro
         {book.currency && narrow && (
           <nav class="kese-tabs">
             {TABS.slice(0, 2).map(nav)}
-            <button class="kese-add" aria-label={t.entry.title} onClick={() => openEntry(kese, route.page === "accounts" && route.id ? { account: route.id } : {})}><Icon name="plus" /></button>
+            <button type="button" class="kese-add" aria-label={t.entry.title} onClick={() => openEntry(kese, route.page === "accounts" && route.id ? { account: route.id } : {})}><Icon name="plus" /></button>
             {TABS.slice(2, 4).map(nav)}
             {nav("more")}
           </nav>

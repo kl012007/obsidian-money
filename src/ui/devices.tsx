@@ -72,12 +72,12 @@ export function Devices() {
         <>
           <p class="kese-say">{t.hub.intro}</p>
           <div class="kese-choices">
-            <button onClick={() => sync.setRole("hub")}>
+            <button type="button" onClick={() => sync.setRole("hub")}>
               <Icon name="monitor" />
               <strong>{t.hub.beHub}</strong>
               <span>{t.hub.beHubText}</span>
             </button>
-            <button onClick={() => sync.setRole("device")}>
+            <button type="button" onClick={() => sync.setRole("device")}>
               <Icon name="smartphone" />
               <strong>{t.hub.beDevice}</strong>
               <span>{t.hub.beDeviceText}</span>
@@ -166,7 +166,7 @@ export function Devices() {
             <Section title={t.hub.choose}>
               <p class="kese-say">{t.hub.chooseText}</p>
               {sync.online.map((p) => (
-                <button key={p.id} class="kese-device" onClick={() => confirm(kese, { title: t.hub.useTitle(p.name), text: t.hub.useText, yes: t.hub.use, run: () => sync.chooseHub(p.id) })}>
+                <button type="button" key={p.id} class="kese-device" onClick={() => confirm(kese, { title: t.hub.useTitle(p.name), text: t.hub.useText, yes: t.hub.use, run: () => sync.chooseHub(p.id) })}>
                   <span class="kese-dot-state is-on" />
                   <span class="kese-row-text"><span class="kese-row-title">{p.name}</span><small class="kese-finger">{t.hub.id(p.id.slice(0, 11))}</small></span>
                   <Icon name="chevron-right" />
