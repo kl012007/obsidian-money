@@ -54,6 +54,7 @@ export function Devices() {
   return (
     <div class="kese-page is-reading">
       <header class="kese-page-head">
+        {!kese.store.book.currency && <Button icon="arrow-left" kind="ghost" label={t.words.back} onClick={() => kese.go({ page: "overview" })} />}
         <h1>{t.pages.devices}</h1>
         <div class="kese-page-tools">{link === "ready" && <Button icon="radio-tower" onClick={() => kese.openLink()}>{t.hub.openLink}</Button>}</div>
       </header>

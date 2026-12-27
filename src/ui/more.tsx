@@ -82,7 +82,7 @@ function Categories() {
   );
   return (
     <>
-      <div class="kese-together">
+      <div class="kese-pills">
         <Button icon="plus" onClick={() => categoryForm(kese, undefined, "expense")}>{t.forms.newCategory}</Button>
         <Button icon="plus" onClick={() => categoryForm(kese, undefined, "income")}>{t.forms.newIncome}</Button>
         <Button icon="plus" onClick={() => groupForm(kese)}>{t.forms.newGroup}</Button>
