@@ -64,7 +64,7 @@ An instalment purchase counts in full in the month you bought it. A setting coun
 
 One device is the hub, usually a computer. Phones sync with it when both are on the same Wi-Fi with Obsidian open, and the hub passes on what each one changed, even if the phones are never on at the same time. Everything also works offline, and catches up later.
 
-1. Install [LAN Link](https://github.com/kl012007/obsidian-lan-link) 1.0.0 or newer and Kese 1.1.0 or newer on each device, and connect the phone to the computer in LAN Link.
+1. Install [LAN Link](https://github.com/kl012007/obsidian-lan-link) 1.0.0 or newer and Kese 1.1.0 or newer on each device. On both, open **Devices** in Kese and tap **Connect a device**, show the code on one and scan it on the other.
 2. On the computer, open **Devices** in Kese and choose **This is the hub**.
 3. On the phone, open **More → Devices**, choose **Sync with a hub**, and choose the computer.
 4. Both show a number. If it is the same, tap **Approve** on the computer.
@@ -74,6 +74,7 @@ If two devices change the same entry, both changes stay if they are to different
 **Security**
 
 - No device gets any of your data just because LAN Link is connected to it. The phone has to choose the hub, and you have to approve the phone on the hub. Once you have chosen what this device is, Kese only tells connected devices that it is there.
+- With LAN Link 1.1.0 or newer, a device that you connect from Kese is only for Kese, and other plugins can't use it. If you connect in LAN Link instead, turn on Kese there, on both devices.
 - LAN Link encrypts the connection and proves that a device has the same key as when you paired it. Kese remembers that key's fingerprint, and also which vault it was, so another vault on the same phone has to ask again.
 - The name of a device is whatever its owner typed, so go by the number and not the name.
 - LAN Link renews a device's key about once a year. Then the device has to be approved again. The same happens if Obsidian's storage on it is cleared.
